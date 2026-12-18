@@ -34,9 +34,10 @@ On top of base `6a25ea8c`:
   compatibility.
 - Public default profile in `apps/larp/src/launch.rs`: `larp launch` defaults to the RX 9060 XT
   profile (Series X unless the in-game settings menu chose Series S, 60 fps, 6236 MB stream
-  budget, `LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_D3D12_DRED=1`, `LARP_STALL_S=1`,
-  `LARP_CONTROLS=pad`, `LARP_PROMPTS=xbox`, plus existing `LARP_DS_TRIGGERS=1`/`LARP_TRAINER=1`);
-  `options.ini` and `user.env` override per launch. The explicit 6236 MB budget bypasses the
+  budget, `LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_CONTROLS=pad`,
+  `LARP_PROMPTS=xbox`, plus existing `LARP_DS_TRIGGERS=1`/`LARP_TRAINER=1`; crash/stall
+  diagnostics (`LARP_D3D12_DRED`, `LARP_STALL_S`) remain opt-in; `options.ini` and `user.env`
+  override per launch. The explicit 6236 MB budget bypasses the
   layer's automatic one-third cap on cards under 10 GiB; set `stream_budget = default` in
   `options.ini` for those cards so the layer sizes it automatically. The public README omits
   build instructions; build notes remain in `docs/BUILDING.md`.

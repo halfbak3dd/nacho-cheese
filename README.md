@@ -56,9 +56,11 @@ writes `logs\play.log` (merging `play.log.err` at exit) and returns the title's 
 | FSR frame generation | `default` (newest the driver offers) |
 | Pipeline first-ask budget | `LARP_PIPELINE_WAIT_MS=8` |
 | Long-frame log | `LARP_HITCH_MS=50` |
-| Crash/stall diagnostics | `LARP_D3D12_DRED=1`, `LARP_STALL_S=1` |
 | Controls / prompts | `LARP_CONTROLS=pad`, `LARP_PROMPTS=xbox` |
 | Existing launcher defaults | `LARP_DS_TRIGGERS=1`, `LARP_TRAINER=1` |
+
+Crash/stall diagnostics stay opt-in: the launcher does not set `LARP_D3D12_DRED` (engine default
+off) or `LARP_STALL_S` (engine default 20 s); add them to `user.env` when reporting a crash.
 
 `options.ini` and `user.env` in the package folder override these per launch; an empty value in
 `user.env` removes a variable. The 6236 MB stream budget is our RX 9060 XT 16 GB setting and is
