@@ -1,11 +1,12 @@
-// Play Nacho Cheese - custom launcher for the RX 9060 XT / RDNA 4 high-tier
-// Nacho Cheese package (Sol theme).
+// Play Nacho Cheese - custom launcher for the Nacho Cheese high-tier package
+// (Sol theme).
 //
 // It reads game-dir.txt (and writes it when the game folder is chosen), then
 // starts `bin\larp.exe launch` in this package folder. The native launcher
-// reads options.ini and user.env and applies the Nacho Cheese RX 9060 XT
+// reads options.ini and user.env and applies the Nacho Cheese high-tier
 // defaults (60 fps, 6236 MB stream budget, pipeline wait 8 ms, hitch log
-// 50 ms, pad + Xbox prompts); nothing is overridden here.
+// 50 ms, pad + Xbox prompts); the launcher's Options overlay can change
+// frame rate, stream budget, controls/prompts and FSR FG version.
 //
 // UI is drawn with the Sol palette (charred night, warm cream, queso gold,
 // salsa red, jalapeño green). No game files are included; branding changes
@@ -26,7 +27,7 @@ using System.Text;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Play Nacho Cheese")]
-[assembly: AssemblyDescription("Play Nacho Cheese - RX 9060 XT / RDNA 4 high-tier package (Sol theme)")]
+[assembly: AssemblyDescription("Play Nacho Cheese - high-tier package launcher (Sol theme)")]
 [assembly: AssemblyProduct("Nacho Cheese")]
 [assembly: AssemblyCompany("Nacho Cheese community package")]
 [assembly: AssemblyCopyright("GPL-3.0-or-later")]
@@ -731,7 +732,10 @@ internal static class LauncherRenderer
             }
         }
         using (Font hint = Mono(7.3f, false))
-            Text(g, "FRAME RATE: 30 / 40 / 60  \u00b7  CONTROLS: AUTO / XBOX PAD / PLAYSTATION PAD / KEYBOARD + MOUSE", hint, t.Muted, new RectangleF(64f, 452f, 772f, 18f), StringAlignment.Near);
+        {
+            Text(g, "FRAME RATE: 30 / 40 / 60  \u00b7  CONTROLS: AUTO / XBOX PAD / PLAYSTATION PAD / KEYBOARD + MOUSE", hint, t.Muted, new RectangleF(64f, 446f, 772f, 18f), StringAlignment.Near);
+            Text(g, "STREAM BUDGET: USE DEFAULT ON CARDS UNDER 10 GiB \u00b7 EXPLICIT VALUES BYPASS THE AUTO CAP", hint, t.Muted, new RectangleF(64f, 464f, 772f, 18f), StringAlignment.Near);
+        }
 
         DrawOverlayButton(g, s, LauncherLayout.OverlayBack, "Back");
     }
@@ -789,6 +793,7 @@ internal sealed class LauncherForm : Form
     string _streamBudget = "6236";
     string _fsrFg = "default";
     string _controlsPreset = "xbox";
+    string _controlsDetail = "Xbox pad";
     System.Windows.Forms.Timer _statusTimer;
     float _scale = 1f;
     bool _dragging = false;
@@ -844,17 +849,27 @@ internal sealed class LauncherForm : Form
         _fsrFg = Program.ReadOption(_root, "fsr_fg_version", "default");
         string controls = Program.ReadEffectiveEnv(_root, "LARP_CONTROLS", "pad").ToLowerInvariant();
         string prompts = Program.ReadEffectiveEnv(_root, "LARP_PROMPTS", "xbox").ToLowerInvariant();
-        if (controls == "auto" || controls.Length == 0) _controlsPreset = "auto";
-        else if (controls == "mnk") _controlsPreset = "keyboard";
-        else if (prompts == "playstation") _controlsPreset = "playstation";
-        else _controlsPreset = "xbox";
+        bool ctrlAuto = controls.Length == 0 || controls == "auto";
+        bool promptAuto = prompts.Length == 0 || prompts == "auto";
+        if (ctrlAuto && promptAuto) _controlsPreset = "auto";
+        else if (controls == "pad" && prompts == "xbox") _controlsPreset = "xbox";
+        else if (controls == "pad" && prompts == "playstation") _controlsPreset = "playstation";
+        else if (controls == "mnk" && (prompts == "keys" || promptAuto)) _controlsPreset = "keyboard";
+        else
+        {
+            _controlsPreset = "custom";
+            string c = ctrlAuto ? "Auto controls" : (controls == "pad" ? "Pad" : (controls == "mnk" ? "Keyboard + mouse" : controls));
+            string p = promptAuto ? "auto prompts" : (prompts == "playstation" ? "PlayStation prompts" : (prompts == "keys" ? "key prompts" : (prompts == "xbox" ? "Xbox prompts" : prompts)));
+            _controlsDetail = c + " \u00b7 " + p;
+        }
     }
 
     string ControlsLabel()
     {
-        if (_controlsPreset == "auto") return "Auto (default)";
+        if (_controlsPreset == "auto") return "Auto (follow device)";
         if (_controlsPreset == "keyboard") return "Keyboard + mouse";
         if (_controlsPreset == "playstation") return "PlayStation pad";
+        if (_controlsPreset == "custom") return _controlsDetail;
         return "Xbox pad";
     }
 
@@ -863,7 +878,7 @@ internal sealed class LauncherForm : Form
         return _streamBudget == "default" ? "default (auto)" : _streamBudget + " MB";
     }
 
-    void SaveControls()
+    bool SaveControls()
     {
         Dictionary<string, string> env = new Dictionary<string, string>();
         if (_controlsPreset == "auto")
@@ -886,8 +901,7 @@ internal sealed class LauncherForm : Form
             env["LARP_CONTROLS"] = "pad";
             env["LARP_PROMPTS"] = "xbox";
         }
-        if (!Program.WriteUserEnv(_root, env))
-            ShowNotice("Could not save controls", "The launcher could not write user.env in this package folder. Move the package to a writable folder and try again.", true);
+        return Program.WriteUserEnv(_root, env);
     }
 
     void CycleOption(string id)
@@ -896,9 +910,12 @@ internal sealed class LauncherForm : Form
         {
             string[] values = new string[] { "30", "40", "60" };
             int i = Array.IndexOf(values, _frameRate);
-            _frameRate = values[(i + 1) % values.Length];
-            if (Program.WriteOption(_root, "frame_rate", _frameRate))
+            string next = values[(i + 1) % values.Length];
+            if (Program.WriteOption(_root, "frame_rate", next))
+            {
+                _frameRate = next;
                 SetStatus("Saved frame_rate = " + _frameRate + " (options.ini)", 1);
+            }
             else
                 ShowNotice("Could not save frame rate", "The launcher could not write options.ini in this package folder.", true);
         }
@@ -906,9 +923,12 @@ internal sealed class LauncherForm : Form
         {
             string[] values = new string[] { "6236", "3977", "2500", "default" };
             int i = Array.IndexOf(values, _streamBudget);
-            _streamBudget = values[(i + 1) % values.Length];
-            if (Program.WriteOption(_root, "stream_budget", _streamBudget))
+            string next = values[(i + 1) % values.Length];
+            if (Program.WriteOption(_root, "stream_budget", next))
+            {
+                _streamBudget = next;
                 SetStatus("Saved stream_budget = " + _streamBudget + " (options.ini)", 1);
+            }
             else
                 ShowNotice("Could not save stream budget", "The launcher could not write options.ini in this package folder.", true);
         }
@@ -916,17 +936,30 @@ internal sealed class LauncherForm : Form
         {
             string[] presets = new string[] { "auto", "xbox", "playstation", "keyboard" };
             int i = Array.IndexOf(presets, _controlsPreset);
-            _controlsPreset = presets[(i + 1) % presets.Length];
-            SaveControls();
-            if (_overlay == "options") SetStatus("Saved controls: " + ControlsLabel() + " (user.env)", 1);
+            string previous = _controlsPreset;
+            string previousDetail = _controlsDetail;
+            string next = presets[(i + 1) % presets.Length];
+            _controlsPreset = next;
+            _controlsDetail = ControlsLabel();
+            if (!SaveControls())
+            {
+                _controlsPreset = previous;
+                _controlsDetail = previousDetail;
+                ShowNotice("Could not save controls", "The launcher could not write user.env in this package folder. Move the package to a writable folder and try again.", true);
+            }
+            else if (_overlay == "options")
+                SetStatus("Saved controls: " + ControlsLabel() + " (user.env)", 1);
         }
         else if (id == "opt3")
         {
             string[] values = new string[] { "default", "3.1" };
             int i = Array.IndexOf(values, _fsrFg);
-            _fsrFg = values[(i + 1) % values.Length];
-            if (Program.WriteOption(_root, "fsr_fg_version", _fsrFg))
+            string next = values[(i + 1) % values.Length];
+            if (Program.WriteOption(_root, "fsr_fg_version", next))
+            {
+                _fsrFg = next;
                 SetStatus("Saved fsr_fg_version = " + _fsrFg + " (options.ini)", 1);
+            }
             else
                 ShowNotice("Could not save FSR version", "The launcher could not write options.ini in this package folder.", true);
         }
@@ -1389,6 +1422,11 @@ internal static class Program
             RenderPreviews(outDir);
             return;
         }
+        if (args != null && args.Length > 0 && args[0] == "--self-test")
+        {
+            Environment.ExitCode = SelfTest();
+            return;
+        }
         try
         {
             string root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
@@ -1398,6 +1436,56 @@ internal static class Program
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Play Nacho Cheese", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    internal static int SelfTest()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "nacho-cheese-launcher-selftest-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(dir);
+            if (ReadOption(dir, "frame_rate", "60") != "60") return 1;
+            if (ReadEffectiveEnv(dir, "LARP_CONTROLS", "pad") != "pad") return 2;
+            File.WriteAllText(Path.Combine(dir, "options.ini"),
+                "; comment\r\nframe_rate = 30 ; inline\r\nframe_rate = 40\r\nstream_budget = 6236\r\n; keep me\r\n",
+                new UTF8Encoding(true));
+            if (ReadOption(dir, "frame_rate", "60") != "40") return 3;
+            if (ReadOption(dir, "missing", "x") != "x") return 4;
+            if (!WriteOption(dir, "frame_rate", "60")) return 5;
+            string opt = File.ReadAllText(Path.Combine(dir, "options.ini"));
+            if (!opt.Contains("; comment") || !opt.Contains("; keep me") || !opt.Contains("frame_rate = 60")) return 6;
+            if (opt.Split(new string[] { "frame_rate =" }, StringSplitOptions.None).Length != 2) return 7;
+            if (!WriteOption(dir, "fsr_fg_version", "3.1")) return 8;
+            if (ReadOption(dir, "fsr_fg_version", "default") != "3.1") return 9;
+            Dictionary<string, string> env = new Dictionary<string, string>();
+            env["LARP_CONTROLS"] = "auto";
+            env["LARP_PROMPTS"] = "auto";
+            if (!WriteUserEnv(dir, env)) return 10;
+            string user = File.ReadAllText(Path.Combine(dir, "user.env"));
+            if (!user.Contains("# Saved by Play Nacho Cheese launcher")) return 11;
+            if (ReadEffectiveEnv(dir, "LARP_CONTROLS", "pad") != "auto") return 12;
+            if (ReadEffectiveEnv(dir, "LARP_PROMPTS", "xbox") != "auto") return 13;
+            File.WriteAllText(Path.Combine(dir, "user.env"),
+                "# keep\r\nLARP_CONTROLS=pad\r\nLARP_PROMPTS=auto\r\nLARP_PROMPTS='playstation'\r\n",
+                new UTF8Encoding(true));
+            if (ReadEffectiveEnv(dir, "LARP_PROMPTS", "xbox") != "playstation") return 14;
+            env["LARP_CONTROLS"] = "mnk";
+            env["LARP_PROMPTS"] = "keys";
+            if (!WriteUserEnv(dir, env)) return 15;
+            user = File.ReadAllText(Path.Combine(dir, "user.env"));
+            if (!user.Contains("# keep") || !user.Contains("LARP_CONTROLS=mnk") || !user.Contains("LARP_PROMPTS=keys")) return 16;
+            if (user.Split(new string[] { "LARP_PROMPTS=" }, StringSplitOptions.None).Length != 2) return 17;
+            if (ReadEffectiveEnv(dir, "LARP_PROMPTS", "xbox") != "keys") return 18;
+            File.WriteAllText(Path.Combine(dir, "user.env"), "LARP_CONTROLS=\"pad\"\r\nLARP_PROMPTS=\r\n", new UTF8Encoding(false));
+            if (ReadEffectiveEnv(dir, "LARP_CONTROLS", "auto") != "pad") return 19;
+            if (ReadEffectiveEnv(dir, "LARP_PROMPTS", "xbox") != "") return 20;
+            return 0;
+        }
+        catch { return 99; }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
         }
     }
 
@@ -1566,7 +1654,7 @@ internal static class Program
             }
             CreateShortcut(root);
 
-            // The native launcher applies the Nacho Cheese RX 9060 XT defaults
+            // The native launcher applies the Nacho Cheese high-tier defaults
             // and reads options.ini and user.env; no environment is overridden here.
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = larpExe;
