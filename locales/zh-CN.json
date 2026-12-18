@@ -225,7 +225,7 @@
         "menu.page.tested": "已测试",
         "menu.page.untested": "未测试",
         "menu.page_about.picture": "已在游戏代码中核实效果。",
-        "menu.page_about.tested": "游戏会读取，并已在本机游戏中确认有效。",
+        "menu.page_about.tested": "已在实机测试中应用并运行。",
         "menu.page_about.untested": "游戏会读取，但在本机上的实际效果未知。",
         "menu.status.no_hooks": "当前版本无挂钩：不会更改游戏设置。",
         "menu.status.this_run": "本次运行：{0}。",

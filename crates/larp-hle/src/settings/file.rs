@@ -244,7 +244,7 @@ pub(super) fn default_text() -> String {
         match page {
             Page::Picture => out.push_str("; Settings whose effect was read in the title's code.\n"),
             Page::Tested => out.push_str(
-                "; Tested: title settings whose effect has been confirmed in the game on this host.\n\
+                "; Tested: title settings applied and run in a live test.\n\
                  ; Quality levels: low, medium, high, ultra.\n",
             ),
             Page::Untested => out.push_str(

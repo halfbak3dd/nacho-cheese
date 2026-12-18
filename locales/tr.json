@@ -222,7 +222,7 @@
         "menu.page.tested": "Test edildi",
         "menu.page.untested": "Test edilmedi",
         "menu.page_about.picture": "Oyun kodunda doğrulanmış ayarlar.",
-        "menu.page_about.tested": "Oyun tarafından okunur ve bu ana makinede oyunda doğrulandı.",
+        "menu.page_about.tested": "Canlı bir testte uygulandı ve çalıştırıldı.",
         "menu.page_about.untested": "Oyun tarafından okunur; bu sistemdeki etkisi bilinmiyor.",
         "menu.status.no_hooks": "Bu sürüm için hook yok: oyun ayarları değiştirilmiyor.",
         "menu.status.this_run": "Bu oturum: {0}.",

@@ -204,8 +204,8 @@ pub enum Page {
     /// Fields whose effect was read in the title's code, and the layer's
     /// own option.
     Picture,
-    /// Title settings whose effect has been confirmed in the game on this host
-    /// (used by the tested high-tier profile and docs).
+    /// Title settings applied and run in a live test (used by the tested
+    /// high-tier profile and docs).
     Tested,
     /// Fields the title reads whose effect on this host is not known.
     Untested,
@@ -933,6 +933,42 @@ mod when_tests {
         // say "at once" for it.
         let s = SETTINGS.iter().find(|s| s.key == "rt_local_shadows").expect("the option is there");
         assert!(matches!(s.when, When::Start(_)), "{:?}", s.when);
+    }
+}
+
+#[cfg(test)]
+mod tested_page_tests {
+    use super::{Page, SETTINGS};
+
+    #[test]
+    fn tested_page_has_only_the_eleven_settings_applied_in_the_live_run() {
+        let expected = [
+            ("bvh_quality", "medium"),
+            ("texture_distance_low_mat", "0.75"),
+            ("texture_distance_distant", "1"),
+            ("texture_distance_far_1", "3"),
+            ("texture_distance_far_2", "6"),
+            ("texture_distance_far_3", "12"),
+            ("texture_distance_far_4", "24"),
+            ("ssro_sample_count", "8"),
+            ("water_reflection_res_x", "1024"),
+            ("water_reflection_res_y", "512"),
+            ("water_reflection_ssr", "on"),
+        ];
+        let tested: Vec<&str> = SETTINGS.iter().filter(|s| s.page == Page::Tested).map(|s| s.key).collect();
+        let mut expected_keys: Vec<&str> = expected.iter().map(|&(key, _)| key).collect();
+        let mut tested_sorted = tested.clone();
+        expected_keys.sort_unstable();
+        tested_sorted.sort_unstable();
+        assert_eq!(tested_sorted, expected_keys, "Page::Tested must hold exactly the 11 live-run settings");
+        for (key, text) in expected {
+            let s = SETTINGS.iter().find(|s| s.key == key).unwrap_or_else(|| panic!("{key} is no option"));
+            assert_eq!(s.page, Page::Tested, "{key}");
+            assert!(
+                s.choices.iter().any(|c| c.text == text),
+                "{key} does not offer the live-run value {text}"
+            );
+        }
     }
 }
 

@@ -1438,7 +1438,8 @@ fn show_classic(s: &State) {
 
 #[cfg(test)]
 mod page_name_tests {
-    use super::PAGE_NAMES;
+    use super::{PAGE_NAMES, TAB_TESTED, on_page};
+    use larp_game::settings::SETTINGS;
 
     #[test]
     fn every_tab_name_is_a_message_the_locales_have() {
@@ -1448,6 +1449,47 @@ mod page_name_tests {
                 "{key} is in no locale"
             );
         }
+    }
+
+    #[test]
+    fn the_tested_tab_lists_the_eleven_live_run_settings() {
+        let opts = SETTINGS
+            .iter()
+            .map(|def| super::super::Opt {
+                def,
+                wanted: None,
+                running: None,
+                queued: None,
+                title: None,
+                env: None,
+            })
+            .collect();
+        let s = super::super::State {
+            path: std::path::PathBuf::new(),
+            file: super::super::file::File::parse(""),
+            opts,
+            menu: super::super::menu::Menu::default(),
+            manager: None,
+            live: false,
+            applied: false,
+        };
+        let keys: Vec<&str> = on_page(&s, TAB_TESTED).iter().map(|&i| s.opts[i].def.key).collect();
+        assert_eq!(
+            keys,
+            [
+                "bvh_quality",
+                "texture_distance_low_mat",
+                "texture_distance_distant",
+                "texture_distance_far_1",
+                "texture_distance_far_2",
+                "texture_distance_far_3",
+                "texture_distance_far_4",
+                "ssro_sample_count",
+                "water_reflection_res_x",
+                "water_reflection_res_y",
+                "water_reflection_ssr",
+            ]
+        );
     }
 }
 

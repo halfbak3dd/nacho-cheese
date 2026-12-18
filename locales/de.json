@@ -225,7 +225,7 @@
         "menu.page.tested": "Getestet",
         "menu.page.untested": "Ungetestet",
         "menu.page_about.picture": "Im Code des Titels geprüft.",
-        "menu.page_about.tested": "Von der Titel-Engine gelesen und im Spiel auf diesem Host bestätigt.",
+        "menu.page_about.tested": "In einem Live-Test angewendet und ausgeführt.",
         "menu.page_about.untested": "Vom Titel gelesen; Wirkung auf diesem System unbekannt.",
         "menu.status.no_hooks": "Keine Hooks für diesen Build: Spieleinstellungen bleiben unverändert.",
         "menu.status.this_run": "Dieser Lauf: {0}.",
