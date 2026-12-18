@@ -62,10 +62,13 @@ bin\larp.exe launch --print
 The native launcher defaults to the RX 9060 XT profile: 60 fps, 6236 MB stream budget,
 `LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_D3D12_DRED=1`, `LARP_STALL_S=1`,
 `LARP_CONTROLS=pad` and `LARP_PROMPTS=xbox`, plus the classic `LARP_DS_TRIGGERS=1` and
-`LARP_TRAINER=1`. `options.ini` and `user.env` override these per launch.
+`LARP_TRAINER=1`. `options.ini` and `user.env` override these per launch. The explicit 6236 MB
+budget bypasses the layer's automatic one-third cap on cards under 10 GiB; set
+`stream_budget = default` in `options.ini` for smaller cards (or `3977` for Series S).
 
-Or via the package `series-x.cmd` / `series-s.cmd` wrapper (`bin\launch.ps1`), which uses the same
-arguments and environment.
+Or via the package `series-x.cmd` / `series-s.cmd` wrapper (`bin\launch.ps1`), which uses the
+same `options.ini`/`user.env` contract; add these values to `user.env` if you need the wrapper
+to match the native launcher defaults.
 
 No game files are included. No performance claim is made for untested builds; keep a known-good
 package as fallback. See [../README.md](../README.md), [../SOURCE.md](../SOURCE.md), and

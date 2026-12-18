@@ -1,7 +1,7 @@
 # Group related open PRs
 
-Finds open PRs that should be reviewed together (`AGENTS.md` section 4: review
-related PRs together, merge them one at a time). Needs Python 3.9 or newer and
+Finds open PRs that should be reviewed together (review related PRs together,
+merge them one at a time). Needs Python 3.9 or newer and
 an authenticated `gh`.
 
     python pr_groups.py                 # every review group, as Markdown

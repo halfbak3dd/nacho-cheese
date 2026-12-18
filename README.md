@@ -51,7 +51,7 @@ writes `logs\play.log` (merging `play.log.err` at exit) and returns the title's 
 
 | Setting | Default |
 | --- | --- |
-| Console / frame rate | Series X (`--console` not passed), `LARP_FRAME_RATE=60` |
+| Console / frame rate | Series X unless the in-game settings menu chose Series S; `LARP_FRAME_RATE=60` |
 | Stream budget | `--stream-budget 6236` |
 | FSR frame generation | `default` (newest the driver offers) |
 | Pipeline first-ask budget | `LARP_PIPELINE_WAIT_MS=8` |
@@ -61,13 +61,17 @@ writes `logs\play.log` (merging `play.log.err` at exit) and returns the title's 
 | Existing launcher defaults | `LARP_DS_TRIGGERS=1`, `LARP_TRAINER=1` |
 
 `options.ini` and `user.env` in the package folder override these per launch; an empty value in
-`user.env` removes a variable. Other useful switches are documented in
-[environment-variables.md](docs/environment-variables.md) (for example `LARP_CARD_TIMES=1`,
-`LARP_LOG=...`).
+`user.env` removes a variable. The 6236 MB stream budget is our RX 9060 XT 16 GB setting and is
+passed as an explicit `--stream-budget`, which bypasses the layer's automatic one-third cap. On
+cards under 10 GiB (or Series S on a small card), set `stream_budget = default` in `options.ini`
+to use automatic sizing (or `stream_budget = 3977` for Series S's own budget). Other useful
+switches are documented in [environment-variables.md](docs/environment-variables.md) (for example
+`LARP_CARD_TIMES=1`, `LARP_LOG=...`).
 
 The executable and environment/configuration keys keep their internal compatibility-layer names
 (`larp.exe`, `LARP_*`, `settings.ini`) so existing game profiles and launchers continue to work;
-product branding and public docs use the **Nacho Cheese** name.
+product branding and public docs use the **Nacho Cheese** name. Source build notes are in
+[docs/BUILDING.md](docs/BUILDING.md).
 
 ## Notes for RX 9060 XT / RDNA 4
 

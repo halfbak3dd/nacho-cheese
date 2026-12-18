@@ -3,10 +3,12 @@
 //!
 //! The package layout is the one `bin\launch.ps1` uses: `game-dir.txt`,
 //! `options.ini`, `user.env` and optional `user.ps1`, with the cache, saves,
-//! settings and logs under the package. The settings are read, the child is
-//! started with the same `run --execute` arguments and environment, and its
-//! stdout and stderr go to `logs\play.log` and `logs\play.log.err` as before;
-//! the error stream is merged into `play.log` when the child exits.
+//! settings and logs under the package. The settings are read and the child
+//! is started with `run --execute` arguments and environment (the Nacho
+//! Cheese RX 9060 XT profile by default, overridden by `options.ini` and
+//! `user.env`), and its stdout and stderr go to `logs\play.log` and
+//! `logs\play.log.err` as before; the error stream is merged into `play.log`
+//! when the child exits.
 //!
 //! `user.ps1` is arbitrary PowerShell: when it exists the launcher hands the
 //! whole start to `bin\launch.ps1`, which runs it as it always did.
@@ -690,6 +692,21 @@ mod tests {
         ] {
             assert_eq!(p.effective(name), Some(value), "{name}");
         }
+        // Series S carries the same default budget unless options.ini overrides it.
+        let s = plan(&dir, true, false, &[]).unwrap();
+        let sargs = s.args.iter().map(String::as_str).collect::<Vec<_>>();
+        assert!(sargs.windows(2).any(|w| w == ["--console", "series-s"]), "{sargs:?}");
+        assert!(sargs.windows(2).any(|w| w == ["--stream-budget", "6236"]), "{sargs:?}");
+        // options.ini overrides the budget; "default" passes no --stream-budget,
+        // letting the engine use its own/automatic small-card sizing.
+        fs::write(dir.join("options.ini"), "stream_budget = 3977\n").unwrap();
+        let p = plan(&dir, false, false, &[]).unwrap();
+        let args = p.args.iter().map(String::as_str).collect::<Vec<_>>();
+        assert!(args.windows(2).any(|w| w == ["--stream-budget", "3977"]), "{args:?}");
+        fs::write(dir.join("options.ini"), "stream_budget = default\n").unwrap();
+        let p = plan(&dir, false, false, &[]).unwrap();
+        assert!(!p.args.iter().any(|a| a == "--stream-budget"), "{:?}", p.args);
+        fs::remove_file(dir.join("options.ini")).unwrap();
         // user.env still overrides the profile defaults.
         fs::write(
             dir.join("user.env"),
