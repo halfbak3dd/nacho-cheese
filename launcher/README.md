@@ -1,0 +1,30 @@
+# Play Nacho Cheese launcher (Sol theme)
+
+Custom WinForms launcher source for the Nacho Cheese high-tier package.
+
+- `NachoCheeseLauncher.cs` - launcher UI and launch logic (C# 5, .NET Framework `csc.exe`).
+  It reads `game-dir.txt` (and writes it when the game folder is chosen), then starts
+  `bin\larp.exe launch` in the package folder. The native launcher applies the Nacho Cheese
+  RX 9060 XT defaults and reads `options.ini` / `user.env`.
+- `MakeIcon.cs` - generates the Sol-palette chip icon (`assets/nacho-cheese.ico`), icon PNGs
+  and the wide banner (`assets/nacho-cheese-banner.png`).
+- `build.ps1` - builds `dist\Play Nacho Cheese.exe`, regenerates the icon assets and renders
+  headless preview PNGs into `preview\`.
+- `app.manifest` - as-invoker x64 DPI-aware manifest.
+
+```powershell
+# From the repository root:
+powershell -NoProfile -ExecutionPolicy Bypass -File launcher\build.ps1
+```
+
+Package layout: place `Play Nacho Cheese.exe` in the package root next to `bin\`, `data\`,
+`options.ini`, `game-dir.txt` and (optionally) `user.env`. The launcher writes a
+`Play Nacho Cheese.lnk` desktop shortcut on first launch and shows Saves / Open logs / Backup /
+Options / Folder / About actions.
+
+The Sol palette is charred night `#1B1512`, warm cream `#FFF3DC`, queso gold `#F6B53C`,
+salsa red `#E5483F` and jalapeño green `#5FBF6A`. The engine overlay palette in
+`crates/larp-gpu/src/overlay.rs` uses the same theme.
+
+Branding changes no shader, renderer, profile or gameplay setting. GPL-3.0-or-later; see
+`../LICENSE`, `../SOURCE.md` and `../CREDITS.md`.

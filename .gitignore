@@ -1,3 +1,6 @@
 /target
 **/*.rs.bk
+/launcher/build/
+/launcher/dist/
+/launcher/preview/
 

@@ -290,22 +290,25 @@ impl Look {
     }
 }
 
-const BACKGROUND: [u8; 3] = [16, 18, 24];
-const BORDER: [u8; 3] = [58, 74, 102];
-const TITLE_BAND: [u8; 3] = [26, 32, 46];
-const SELECTED_BAND: [u8; 3] = [36, 54, 86];
-const RULE: [u8; 3] = [46, 54, 70];
-const MARK: [u8; 3] = [238, 241, 246];
+// Nacho Sol theme: charred night, warm cream, queso gold, salsa red for
+// fixed/off values, jalapeño green for live/now values, muted olive.
+const BACKGROUND: [u8; 3] = [27, 21, 18];
+const BORDER: [u8; 3] = [246, 181, 60];
+const TITLE_BAND: [u8; 3] = [42, 32, 24];
+const SELECTED_BAND: [u8; 3] = [246, 181, 60];
+const SELECTED_TEXT: [u8; 3] = [27, 21, 18];
+const RULE: [u8; 3] = [74, 56, 39];
+const MARK: [u8; 3] = [255, 243, 220];
 
 fn tone(tone: Tone) -> [u8; 3] {
     match tone {
-        Tone::Heading => [238, 241, 246],
-        Tone::Text => [214, 220, 230],
-        Tone::Dim => [128, 138, 152],
-        Tone::Value => [146, 210, 255],
-        Tone::Fixed => [228, 182, 100],
-        Tone::Now => [132, 204, 148],
-        Tone::Later => [212, 170, 112],
+        Tone::Heading => [255, 243, 220],
+        Tone::Text => [242, 227, 200],
+        Tone::Dim => [199, 182, 154],
+        Tone::Value => [255, 214, 143],
+        Tone::Fixed => [255, 122, 110],
+        Tone::Now => [123, 218, 133],
+        Tone::Later => [199, 182, 154],
         Tone::Rgb(colour) => colour,
     }
 }
@@ -442,7 +445,14 @@ fn raster(panel: &Panel, look: Look) -> Picture {
                 (true, _) => (1, first + 14),
                 (false, _) => (1, first),
             };
-            texts.push((u32::from(span.column), at, big, span.text.as_str(), tone(span.tone)));
+            let selected = row.band == Band::Selected;
+            texts.push((
+                u32::from(span.column),
+                at,
+                big,
+                span.text.as_str(),
+                if selected { SELECTED_TEXT } else { tone(span.tone) },
+            ));
         }
         y += rh;
     }
@@ -1119,7 +1129,17 @@ mod copy {
 
 #[cfg(test)]
 mod tests {
-    use super::{Band, Panel, Row, Span, Tone};
+    use super::{Band, Panel, Row, Span, Tone, tone};
+
+    #[test]
+    fn sol_palette_marks_fixed_and_live_values_and_keeps_selected_text_dark() {
+        assert_eq!(tone(Tone::Fixed), [255, 122, 110]);
+        assert_eq!(tone(Tone::Now), [123, 218, 133]);
+        assert_eq!(tone(Tone::Heading), [255, 243, 220]);
+        assert_eq!(super::BACKGROUND, [27, 21, 18]);
+        assert_eq!(super::SELECTED_BAND, [246, 181, 60]);
+        assert_eq!(super::SELECTED_TEXT, [27, 21, 18]);
+    }
 
     fn row(spans: &[(u16, &str)]) -> Row {
         Row {
