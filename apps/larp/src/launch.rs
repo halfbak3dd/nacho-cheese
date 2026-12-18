@@ -348,8 +348,6 @@ pub fn plan(
         EnvOp::Set("LARP_TRAINER".into(), "1".into()),
         EnvOp::Set("LARP_PIPELINE_WAIT_MS".into(), "8".into()),
         EnvOp::Set("LARP_HITCH_MS".into(), "50".into()),
-        EnvOp::Set("LARP_D3D12_DRED".into(), "1".into()),
-        EnvOp::Set("LARP_STALL_S".into(), "1".into()),
     ];
     if opt.fsr_fg_version != "default" {
         env.push(EnvOp::Set(
@@ -683,8 +681,6 @@ mod tests {
             ("LARP_FRAME_RATE", "60"),
             ("LARP_PIPELINE_WAIT_MS", "8"),
             ("LARP_HITCH_MS", "50"),
-            ("LARP_D3D12_DRED", "1"),
-            ("LARP_STALL_S", "1"),
             ("LARP_CONTROLS", "pad"),
             ("LARP_PROMPTS", "xbox"),
             ("LARP_DS_TRIGGERS", "1"),
@@ -692,6 +688,9 @@ mod tests {
         ] {
             assert_eq!(p.effective(name), Some(value), "{name}");
         }
+        // Crash/stall diagnostics stay opt-in (engine defaults: DRED off, stall 20 s).
+        assert_eq!(p.effective("LARP_D3D12_DRED"), None);
+        assert_eq!(p.effective("LARP_STALL_S"), None);
         // Series S carries the same default budget unless options.ini overrides it.
         let s = plan(&dir, true, false, &[]).unwrap();
         let sargs = s.args.iter().map(String::as_str).collect::<Vec<_>>();

@@ -60,9 +60,10 @@ bin\larp.exe launch --print
 ```
 
 The native launcher defaults to the RX 9060 XT profile: 60 fps, 6236 MB stream budget,
-`LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_D3D12_DRED=1`, `LARP_STALL_S=1`,
-`LARP_CONTROLS=pad` and `LARP_PROMPTS=xbox`, plus the classic `LARP_DS_TRIGGERS=1` and
-`LARP_TRAINER=1`. `options.ini` and `user.env` override these per launch. The explicit 6236 MB
+`LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_CONTROLS=pad` and `LARP_PROMPTS=xbox`, plus
+the classic `LARP_DS_TRIGGERS=1` and `LARP_TRAINER=1`. Crash/stall diagnostics stay opt-in:
+`LARP_D3D12_DRED` (engine default off) and `LARP_STALL_S` (engine default 20 s) are not set by
+the launcher. `options.ini` and `user.env` override these per launch. The explicit 6236 MB
 budget bypasses the layer's automatic one-third cap on cards under 10 GiB; set
 `stream_budget = default` in `options.ini` for those cards so the layer sizes it automatically.
 
