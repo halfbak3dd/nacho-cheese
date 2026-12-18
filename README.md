@@ -63,10 +63,11 @@ writes `logs\play.log` (merging `play.log.err` at exit) and returns the title's 
 `options.ini` and `user.env` in the package folder override these per launch; an empty value in
 `user.env` removes a variable. The 6236 MB stream budget is our RX 9060 XT 16 GB setting and is
 passed as an explicit `--stream-budget`, which bypasses the layer's automatic one-third cap. On
-cards under 10 GiB (or Series S on a small card), set `stream_budget = default` in `options.ini`
-to use automatic sizing (or `stream_budget = 3977` for Series S's own budget). Other useful
-switches are documented in [environment-variables.md](docs/environment-variables.md) (for example
-`LARP_CARD_TIMES=1`, `LARP_LOG=...`).
+cards under 10 GiB, set `stream_budget = default` in `options.ini` so the layer sizes the budget
+automatically (do not set a manual small-card value; the title's own Series S budget is just under
+4000 MB and automatic sizing lowers it for the card). Other useful switches are documented in
+[environment-variables.md](docs/environment-variables.md) (for example `LARP_CARD_TIMES=1`,
+`LARP_LOG=...`).
 
 The executable and environment/configuration keys keep their internal compatibility-layer names
 (`larp.exe`, `LARP_*`, `settings.ini`) so existing game profiles and launchers continue to work;

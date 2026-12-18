@@ -38,8 +38,8 @@ On top of base `6a25ea8c`:
   `LARP_CONTROLS=pad`, `LARP_PROMPTS=xbox`, plus existing `LARP_DS_TRIGGERS=1`/`LARP_TRAINER=1`);
   `options.ini` and `user.env` override per launch. The explicit 6236 MB budget bypasses the
   layer's automatic one-third cap on cards under 10 GiB; set `stream_budget = default` in
-  `options.ini` for those cards (or `3977` for Series S). The public README omits build
-  instructions; build notes remain in `docs/BUILDING.md`.
+  `options.ini` for those cards so the layer sizes it automatically. The public README omits
+  build instructions; build notes remain in `docs/BUILDING.md`.
 - Not included here yet: `perf/transition-runs` (`788f1494`, adjacent texture transition runs),
   kept separate pending its RX 9060 XT ON/OFF A/B and debug-layer validation.
 
