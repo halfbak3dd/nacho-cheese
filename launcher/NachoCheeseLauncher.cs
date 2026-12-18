@@ -22,6 +22,7 @@ using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Globalization;
 using System.IO;
+using System.Management;
 using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
@@ -451,8 +452,8 @@ internal static class LauncherRenderer
                 ProfileRow row = s.Rows[i];
                 float cy = rowTop + (i + 0.5f) * rowH;
                 Color vc = row.Kind == 1 ? t.Live : (row.Kind == 2 ? t.Fixed : t.Text);
-                Text(g, row.Label, lf, t.Muted, new RectangleF(r.X + 18f, cy - 14f, 245f, 28f), StringAlignment.Near);
-                Text(g, row.Value, vf, vc, new RectangleF(r.X + 255f, cy - 14f, r.Width - 255f - 18f, 28f), StringAlignment.Far);
+                Text(g, row.Label, lf, t.Muted, new RectangleF(r.X + 18f, cy - 14f, 190f, 28f), StringAlignment.Near);
+                Text(g, row.Value, vf, vc, new RectangleF(r.X + 200f, cy - 14f, r.Width - 200f - 18f, 28f), StringAlignment.Far);
                 if (i < s.Rows.Count - 1)
                 {
                     using (Pen dash = new Pen(Color.FromArgb(120, t.Line), 1f))
@@ -794,6 +795,7 @@ internal sealed class LauncherForm : Form
     string _fsrFg = "default";
     string _controlsPreset = "xbox";
     string _controlsDetail = "Xbox pad";
+    string _gpuName = "GPU not detected";
     System.Windows.Forms.Timer _statusTimer;
     float _scale = 1f;
     bool _dragging = false;
@@ -804,6 +806,7 @@ internal sealed class LauncherForm : Form
     {
         _root = root;
         _theme = NachoTheme.Find("sol");
+        _gpuName = Program.DetectGpu();
 
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.None;
@@ -1040,7 +1043,7 @@ internal sealed class LauncherForm : Form
     {
         ViewState s = new ViewState();
         s.Theme = _theme;
-        s.Rows.Add(new ProfileRow("BUILD / TIER", "High tier \u00b7 default", 0));
+        s.Rows.Add(new ProfileRow("GPU / TIER", _gpuName, 0));
         s.Rows.Add(new ProfileRow("CONSOLE / RT", "Series X default \u00b7 RT on", 0));
         s.Rows.Add(new ProfileRow("FRAME RATE", _frameRate + " fps", 0));
         s.Rows.Add(new ProfileRow("STREAM BUDGET", BudgetLabel(), 0));
@@ -1759,6 +1762,63 @@ internal static class Program
         return "";
     }
 
+    internal static string DetectGpu()
+    {
+        if (!string.IsNullOrEmpty(CACHED_GPU)) return CACHED_GPU;
+        string detected = "GPU not detected";
+        try
+        {
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
+                "SELECT Name, AdapterCompatibility, CurrentHorizontalResolution, PNPDeviceID FROM Win32_VideoController"))
+            using (ManagementObjectCollection results = searcher.Get())
+            {
+                string fallback = "";
+                string best = "";
+                int bestScore = -1;
+                foreach (ManagementObject mo in results)
+                {
+                    using (mo)
+                    {
+                        string name = Convert.ToString(mo["Name"] ?? "").Trim();
+                        if (name.Length == 0) continue;
+                        string lower = name.ToLowerInvariant();
+                        if (lower.Contains("microsoft basic") || lower.Contains("remote display") ||
+                            lower.Contains("indirect display") || lower.Contains("virtual") ||
+                            lower.Contains("parsec") || lower.Contains("meta virtual"))
+                            continue;
+                        if (fallback.Length == 0) fallback = name;
+                        int score = 0;
+                        string pnp = Convert.ToString(mo["PNPDeviceID"] ?? "");
+                        if (pnp.StartsWith("PCI\\VEN_", StringComparison.OrdinalIgnoreCase)) score += 2;
+                        if (pnp.StartsWith("PCI\\VEN_1002", StringComparison.OrdinalIgnoreCase) ||
+                            pnp.StartsWith("PCI\\VEN_10DE", StringComparison.OrdinalIgnoreCase) ||
+                            pnp.StartsWith("PCI\\VEN_8086", StringComparison.OrdinalIgnoreCase)) score += 1;
+                        try
+                        {
+                            object res = mo["CurrentHorizontalResolution"];
+                            if (res != null && Convert.ToUInt32(res) > 0) score += 2;
+                        }
+                        catch { }
+                        string compat = Convert.ToString(mo["AdapterCompatibility"] ?? "");
+                        if (compat.IndexOf("Advanced Micro Devices", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            compat.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            compat.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            compat.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0)
+                            score += 1;
+                        if (score > bestScore) { bestScore = score; best = name; }
+                    }
+                }
+                if (best.Length > 0) detected = best;
+                else if (fallback.Length > 0) detected = fallback;
+            }
+        }
+        catch { }
+        CACHED_GPU = detected;
+        return detected;
+    }
+
+    static string CACHED_GPU = "";
+
     internal static void CopyDirectory(string source, string dest)
     {
         Directory.CreateDirectory(dest);
@@ -1774,7 +1834,7 @@ internal static class Program
     {
         ViewState s = new ViewState();
         s.Theme = theme;
-        s.Rows.Add(new ProfileRow("BUILD / TIER", "High tier \u00b7 default", 0));
+        s.Rows.Add(new ProfileRow("GPU / TIER", DetectGpu(), 0));
         s.Rows.Add(new ProfileRow("CONSOLE / RT", "Series X default \u00b7 RT on", 0));
         s.Rows.Add(new ProfileRow("FRAME RATE", "60 fps", 0));
         s.Rows.Add(new ProfileRow("STREAM BUDGET", "6236 MB", 0));
