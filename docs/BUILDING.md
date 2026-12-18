@@ -46,7 +46,7 @@ nacho-cheese\
 
 `game-dir.txt` contains the path to the folder with `game_scarlett_master.exe`.
 `options.ini` supports `frame_rate` (`30`, `40`, `60`, default `60`), `stream_budget`
-(`default` or a positive MB value, e.g. `6236`) and `fsr_fg_version` (`default` or a version
+(`default` or a positive MB value, default `6236`) and `fsr_fg_version` (`default` or a version
 such as `3.1`). `user.env` supports `NAME=value` overrides (`LARP_*` settings; empty value removes
 a variable; `#`/`;` start comments).
 
@@ -58,6 +58,11 @@ bin\larp.exe launch --console series-s
 bin\larp.exe launch --intro
 bin\larp.exe launch --print
 ```
+
+The native launcher defaults to the RX 9060 XT profile: 60 fps, 6236 MB stream budget,
+`LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_D3D12_DRED=1`, `LARP_STALL_S=1`,
+`LARP_CONTROLS=pad` and `LARP_PROMPTS=xbox`, plus the classic `LARP_DS_TRIGGERS=1` and
+`LARP_TRAINER=1`. `options.ini` and `user.env` override these per launch.
 
 Or via the package `series-x.cmd` / `series-s.cmd` wrapper (`bin\launch.ps1`), which uses the same
 arguments and environment.
