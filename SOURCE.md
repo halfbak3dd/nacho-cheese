@@ -41,6 +41,11 @@ On top of base `6a25ea8c`:
   layer's automatic one-third cap on cards under 10 GiB; set `stream_budget = default` in
   `options.ini` for those cards so the layer sizes it automatically. The public README omits
   build instructions; build notes remain in `docs/BUILDING.md`.
+- Remaining F10/F9 UI strings rebranded (`NACHO CHEESE SETTINGS`, `Default (Nacho Cheese)`) and
+  Sol theme applied to the F10 overlay/F9 panel (`overlay.rs`, `overlay/perf.rs`).
+- Launcher source added under `launcher/`: `Play Nacho Cheese.exe` (Sol UI, reads/writes
+  `game-dir.txt`, starts `bin\larp.exe launch`, options/logs/backup/folder/about actions) and
+  `MakeIcon.cs` for the Sol chip icon/banner. Internal `larp.exe`/`LARP_*` names are kept.
 - Not included here yet: `perf/transition-runs` (`788f1494`, adjacent texture transition runs),
   kept separate pending its RX 9060 XT ON/OFF A/B and debug-layer validation.
 

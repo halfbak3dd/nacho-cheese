@@ -384,14 +384,14 @@ mod sampler {
         }
     }
 
-    /// The rate frame generation presents at, in the head.
-    const GENERATED: [u8; 3] = [132, 204, 148];
+    /// The rate frame generation presents at, in the head (Sol jalapeño).
+    const GENERATED: [u8; 3] = [123, 218, 133];
 
     /// The free space of the layer's heaps, what is under [`ROW_LEAST`]
-    /// together, and the card's memory no pool names.
-    const FREE: [u8; 3] = [112, 132, 162];
-    const OTHER: [u8; 3] = [136, 140, 150];
-    const UNNAMED: [u8; 3] = [84, 92, 110];
+    /// together, and the card's memory no pool names (Sol muted tones).
+    const FREE: [u8; 3] = [143, 163, 122];
+    const OTHER: [u8; 3] = [199, 182, 154];
+    const UNNAMED: [u8; 3] = [74, 56, 39];
 
     /// A pool with less than this on the card has no row of its own.
     const ROW_LEAST: u64 = 64 << 20;

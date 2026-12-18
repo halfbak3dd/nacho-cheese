@@ -28,6 +28,9 @@ This fork includes:
 - Fat LTO + `codegen-units = 1` release profile; RT VBuffer counters gated; RayQuery
   `RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES` flags; opt-in title fence wait (`LARP_OPT_FENCE_WAIT=1`);
   `LARP_HITCH_MS` long-frame logging; commit/physical-memory throttle for bulk pipeline workers.
+- Nacho Sol theme for the F10 settings menu and F9 performance overlay (charred night, warm
+  cream, queso gold, salsa red and jalapeño green), plus the `launcher/` source for the
+  Sol-themed `Play Nacho Cheese.exe` launcher and chip icon (`MakeIcon.cs`).
 
 Not yet included: the adjacent texture transition-runs change is kept on its own branch pending
 its 9060 ON/OFF A/B and debug-layer validation.
