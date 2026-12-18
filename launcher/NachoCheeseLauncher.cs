@@ -806,7 +806,20 @@ internal sealed class LauncherForm : Form
     {
         _root = root;
         _theme = NachoTheme.Find("sol");
-        _gpuName = Program.DetectGpu();
+        _gpuName = "Detecting GPU...";
+        System.Threading.ThreadPool.QueueUserWorkItem(delegate
+        {
+            string gpu = Program.DetectGpu();
+            try
+            {
+                BeginInvoke((MethodInvoker)delegate
+                {
+                    _gpuName = gpu;
+                    Invalidate();
+                });
+            }
+            catch { }
+        });
 
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.None;
@@ -1483,6 +1496,11 @@ internal static class Program
             File.WriteAllText(Path.Combine(dir, "user.env"), "LARP_CONTROLS=\"pad\"\r\nLARP_PROMPTS=\r\n", new UTF8Encoding(false));
             if (ReadEffectiveEnv(dir, "LARP_CONTROLS", "auto") != "pad") return 19;
             if (ReadEffectiveEnv(dir, "LARP_PROMPTS", "xbox") != "") return 20;
+            int igpu = GpuScore("AMD Radeon(TM) Graphics", "PCI\\VEN_1002&DEV_164E", "Advanced Micro Devices, Inc.", 1920, 536870912);
+            int dgpu = GpuScore("AMD Radeon RX 9060 XT", "PCI\\VEN_1002&DEV_7590", "Advanced Micro Devices, Inc.", 0, 4293918720);
+            int nv = GpuScore("NVIDIA GeForce RTX 5070 Ti Laptop GPU", "PCI\\VEN_10DE&DEV_2C59", "NVIDIA", 0, 4293918720);
+            if (dgpu <= igpu) return 21;
+            if (nv <= igpu) return 22;
             return 0;
         }
         catch { return 99; }
@@ -1762,6 +1780,38 @@ internal static class Program
         return "";
     }
 
+    // Score a Win32_VideoController adapter for the GPU / TIER row. Discrete
+    // PCI adapters beat integrated display adapters even when the integrated
+    // one is driving the panel on a hybrid laptop, where the high-tier build
+    // belongs on the discrete GPU.
+    internal static int GpuScore(string name, string pnp, string compat, uint resolution, long adapterRam)
+    {
+        string lower = (name ?? "").ToLowerInvariant();
+        int score = 0;
+        if ((pnp ?? "").StartsWith("PCI\\VEN_", StringComparison.OrdinalIgnoreCase)) score += 2;
+        if ((pnp ?? "").StartsWith("PCI\\VEN_1002", StringComparison.OrdinalIgnoreCase) ||
+            (pnp ?? "").StartsWith("PCI\\VEN_10DE", StringComparison.OrdinalIgnoreCase) ||
+            (pnp ?? "").StartsWith("PCI\\VEN_8086", StringComparison.OrdinalIgnoreCase)) score += 1;
+        bool integrated = lower.Contains("uhd graphics") || lower.Contains("hd graphics") ||
+            lower.Contains("iris") || lower.Contains("radeon(tm) graphics") ||
+            lower.Contains("radeon graphics") || lower.Contains("vega") ||
+            lower.Contains("780m") || lower.Contains("760m") || lower.Contains("680m");
+        bool discrete = lower.Contains("geforce") || lower.Contains("rtx") || lower.Contains("gtx") ||
+            lower.Contains("radeon rx") || lower.Contains("radeon pro") || lower.Contains("arc ") ||
+            lower.Contains("quadro");
+        if (discrete) score += 4;
+        if (integrated) score -= 4;
+        if (adapterRam > (2L << 30)) score += 1;
+        if (resolution > 0) score += 1;
+        string c = compat ?? "";
+        if (c.IndexOf("Advanced Micro Devices", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0)
+            score += 1;
+        return score;
+    }
+
     internal static string DetectGpu()
     {
         if (!string.IsNullOrEmpty(CACHED_GPU)) return CACHED_GPU;
@@ -1787,24 +1837,23 @@ internal static class Program
                             lower.Contains("parsec") || lower.Contains("meta virtual"))
                             continue;
                         if (fallback.Length == 0) fallback = name;
-                        int score = 0;
                         string pnp = Convert.ToString(mo["PNPDeviceID"] ?? "");
-                        if (pnp.StartsWith("PCI\\VEN_", StringComparison.OrdinalIgnoreCase)) score += 2;
-                        if (pnp.StartsWith("PCI\\VEN_1002", StringComparison.OrdinalIgnoreCase) ||
-                            pnp.StartsWith("PCI\\VEN_10DE", StringComparison.OrdinalIgnoreCase) ||
-                            pnp.StartsWith("PCI\\VEN_8086", StringComparison.OrdinalIgnoreCase)) score += 1;
+                        string compat = Convert.ToString(mo["AdapterCompatibility"] ?? "");
+                        uint resolution = 0;
                         try
                         {
                             object res = mo["CurrentHorizontalResolution"];
-                            if (res != null && Convert.ToUInt32(res) > 0) score += 2;
+                            if (res != null) resolution = Convert.ToUInt32(res);
                         }
                         catch { }
-                        string compat = Convert.ToString(mo["AdapterCompatibility"] ?? "");
-                        if (compat.IndexOf("Advanced Micro Devices", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            compat.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            compat.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            compat.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0)
-                            score += 1;
+                        long ram = 0;
+                        try
+                        {
+                            object ramObj = mo["AdapterRAM"];
+                            if (ramObj != null) ram = Convert.ToInt64(ramObj);
+                        }
+                        catch { }
+                        int score = GpuScore(name, pnp, compat, resolution, ram);
                         if (score > bestScore) { bestScore = score; best = name; }
                     }
                 }
