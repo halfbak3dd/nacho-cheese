@@ -1824,8 +1824,8 @@ internal static class Program
         Directory.CreateDirectory(outDir);
         foreach (NachoTheme t in NachoTheme.All)
             RenderOne(Path.Combine(outDir, "launcher-" + t.Id + ".png"), t, "main", 2f);
-        RenderOne(Path.Combine(outDir, "launcher-medianoche-about.png"), NachoTheme.Find("medianoche"), "about", 2f);
-        RenderOne(Path.Combine(outDir, "launcher-medianoche-setup.png"), NachoTheme.Find("medianoche"), "setup", 2f);
-        RenderOne(Path.Combine(outDir, "launcher-medianoche-notice.png"), NachoTheme.Find("medianoche"), "notice", 2f);
+        RenderOne(Path.Combine(outDir, "launcher-sol-about.png"), NachoTheme.Find("sol"), "about", 2f);
+        RenderOne(Path.Combine(outDir, "launcher-sol-setup.png"), NachoTheme.Find("sol"), "setup", 2f);
+        RenderOne(Path.Combine(outDir, "launcher-sol-notice.png"), NachoTheme.Find("sol"), "notice", 2f);
     }
 }
