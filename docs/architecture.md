@@ -1,6 +1,6 @@
 # Contributor architecture
 
-This is a source-tree map for contributors to the compatibility layer. For installation and user-facing options, see [the documentation hub](../README.md#documentation-hub). Start with [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md) before changing code or opening a PR.
+This is a source-tree map for contributors to the compatibility layer. For installation and user-facing options, see [the documentation hub](../README.md). For source build notes, see [BUILDING.md](BUILDING.md); for provenance and licence, see [SOURCE.md](../SOURCE.md), [CREDITS.md](../CREDITS.md) and [LICENSE](../LICENSE).
 
 ## Workspace map
 
@@ -29,9 +29,9 @@ The root [Cargo.toml](../Cargo.toml) defines a Rust workspace containing `apps/*
 
 ## Choosing a first change
 
-1. Locate the report in the grouped issue backlog and look for overlapping pull requests using the catalogs linked in [AGENTS.md](../AGENTS.md).
+1. Locate the report in the issue tracker and look for overlapping pull requests or related work.
 2. Follow the relevant entry point above to the owning module. Reproduce the problem on current `main` and add a focused regression test for code fixes. Prefer synthetic test inputs when practical.
-3. Keep platform-specific work gated or on the correct track. Preserve adapter/driver/PIX scoping of Windows pipeline blobs and follow the shader-cache rules in `AGENTS.md`.
+3. Keep platform-specific work gated or on the correct track. Preserve adapter/driver/PIX scoping of Windows pipeline blobs and follow the shader-cache rules in the pipeline code and docs under `docs/`.
 4. Keep user-supplied files and generated data outside the repository. Never commit game data, binaries, proprietary assets, dumps or keys.
 
 ## Verification
@@ -44,4 +44,4 @@ cargo check --workspace --features diagnostics
 cargo build --release -p larp
 ```
 
-Report which checks actually ran and distinguish unit tests from in-game and hardware verification. Performance changes need measured before/after evidence; shader changes need the cache-impact classification described in [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md). Keep the PR limited to one change.
+Report which checks actually ran and distinguish unit tests from in-game and hardware verification. Performance changes need measured before/after evidence; shader changes need a cache-impact classification. Keep the PR limited to one change.

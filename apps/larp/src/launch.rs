@@ -3,10 +3,12 @@
 //!
 //! The package layout is the one `bin\launch.ps1` uses: `game-dir.txt`,
 //! `options.ini`, `user.env` and optional `user.ps1`, with the cache, saves,
-//! settings and logs under the package. The settings are read, the child is
-//! started with the same `run --execute` arguments and environment, and its
-//! stdout and stderr go to `logs\play.log` and `logs\play.log.err` as before;
-//! the error stream is merged into `play.log` when the child exits.
+//! settings and logs under the package. The settings are read and the child
+//! is started with `run --execute` arguments and environment (the Nacho
+//! Cheese RX 9060 XT profile by default, overridden by `options.ini` and
+//! `user.env`), and its stdout and stderr go to `logs\play.log` and
+//! `logs\play.log.err` as before; the error stream is merged into `play.log`
+//! when the child exits.
 //!
 //! `user.ps1` is arbitrary PowerShell: when it exists the launcher hands the
 //! whole start to `bin\launch.ps1`, which runs it as it always did.
@@ -32,7 +34,8 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             frame_rate: "60".into(),
-            stream_budget: "default".into(),
+            // Nacho Cheese RX 9060 XT profile: Series X's own 6236 MB budget.
+            stream_budget: "6236".into(),
             fsr_fg_version: "default".into(),
             warnings: Vec::new(),
         }
@@ -319,6 +322,8 @@ pub fn plan(
     clear.sort();
     clear.dedup();
 
+    // Nacho Cheese RX 9060 XT profile defaults. `user.env` (below) overrides
+    // any of these, including removing one with an empty value.
     let mut env: Vec<EnvOp> = vec![
         EnvOp::Set(
             "LARP_CACHE_DIR".into(),
@@ -338,8 +343,13 @@ pub fn plan(
             bin.join("fsr").display().to_string(),
         ),
         EnvOp::Set("LARP_DS_TRIGGERS".into(), "1".into()),
-        EnvOp::Set("LARP_PROMPTS".into(), "auto".into()),
+        EnvOp::Set("LARP_CONTROLS".into(), "pad".into()),
+        EnvOp::Set("LARP_PROMPTS".into(), "xbox".into()),
         EnvOp::Set("LARP_TRAINER".into(), "1".into()),
+        EnvOp::Set("LARP_PIPELINE_WAIT_MS".into(), "8".into()),
+        EnvOp::Set("LARP_HITCH_MS".into(), "50".into()),
+        EnvOp::Set("LARP_D3D12_DRED".into(), "1".into()),
+        EnvOp::Set("LARP_STALL_S".into(), "1".into()),
     ];
     if opt.fsr_fg_version != "default" {
         env.push(EnvOp::Set(
@@ -523,7 +533,7 @@ mod tests {
     fn options_default_and_override_and_warn() {
         let d = parse_options("").unwrap();
         assert_eq!(d.frame_rate, "60");
-        assert_eq!(d.stream_budget, "default");
+        assert_eq!(d.stream_budget, "6236");
         assert_eq!(d.fsr_fg_version, "default");
         let o = parse_options(concat!(
             "\u{feff}; comment\n",
@@ -620,7 +630,7 @@ mod tests {
         assert_eq!(p.clear, vec!["LARP_STALE".to_string()]);
         assert_eq!(p.effective("LARP_STALE"), None);
         // Base settings, then user.env in file order: the empty LARP_TRAINER
-        // takes the default away, and LARP_PROMPTS=xbox wins over auto.
+        // takes the default away, and LARP_PROMPTS=xbox overrides the base.
         assert_eq!(p.effective("LARP_TRAINER"), None);
         assert_eq!(p.effective("LARP_PROMPTS"), Some("xbox"));
         assert_eq!(p.effective("LARP_FRAME_RATE"), Some("30"));
@@ -649,6 +659,64 @@ mod tests {
             default_package(&dir.join("larp.exe"), Path::new("C:\\elsewhere")),
             PathBuf::from("C:\\elsewhere")
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn default_plan_uses_the_nacho_cheese_9060_profile() {
+        let dir = std::env::temp_dir().join(format!("larp-launch-defaults-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("bin")).unwrap();
+        fs::create_dir_all(dir.join("data")).unwrap();
+        let game = dir.join("game");
+        fs::create_dir_all(&game).unwrap();
+        File::create(game.join("game_scarlett_master.exe")).unwrap();
+        fs::write(dir.join("game-dir.txt"), format!("{}\n", game.display())).unwrap();
+        let p = plan(&dir, false, false, &[]).unwrap();
+        let args = p.args.iter().map(String::as_str).collect::<Vec<_>>();
+        assert!(
+            args.windows(2)
+                .any(|w| w == ["--stream-budget", "6236"]),
+            "{args:?}"
+        );
+        for (name, value) in [
+            ("LARP_FRAME_RATE", "60"),
+            ("LARP_PIPELINE_WAIT_MS", "8"),
+            ("LARP_HITCH_MS", "50"),
+            ("LARP_D3D12_DRED", "1"),
+            ("LARP_STALL_S", "1"),
+            ("LARP_CONTROLS", "pad"),
+            ("LARP_PROMPTS", "xbox"),
+            ("LARP_DS_TRIGGERS", "1"),
+            ("LARP_TRAINER", "1"),
+        ] {
+            assert_eq!(p.effective(name), Some(value), "{name}");
+        }
+        // Series S carries the same default budget unless options.ini overrides it.
+        let s = plan(&dir, true, false, &[]).unwrap();
+        let sargs = s.args.iter().map(String::as_str).collect::<Vec<_>>();
+        assert!(sargs.windows(2).any(|w| w == ["--console", "series-s"]), "{sargs:?}");
+        assert!(sargs.windows(2).any(|w| w == ["--stream-budget", "6236"]), "{sargs:?}");
+        // options.ini overrides the budget; "default" passes no --stream-budget,
+        // letting the engine use its own/automatic small-card sizing.
+        fs::write(dir.join("options.ini"), "stream_budget = 3977\n").unwrap();
+        let p = plan(&dir, false, false, &[]).unwrap();
+        let args = p.args.iter().map(String::as_str).collect::<Vec<_>>();
+        assert!(args.windows(2).any(|w| w == ["--stream-budget", "3977"]), "{args:?}");
+        fs::write(dir.join("options.ini"), "stream_budget = default\n").unwrap();
+        let p = plan(&dir, false, false, &[]).unwrap();
+        assert!(!p.args.iter().any(|a| a == "--stream-budget"), "{:?}", p.args);
+        fs::remove_file(dir.join("options.ini")).unwrap();
+        // user.env still overrides the profile defaults.
+        fs::write(
+            dir.join("user.env"),
+            "LARP_PIPELINE_WAIT_MS=50\nLARP_PROMPTS=auto\nLARP_CONTROLS=\n",
+        )
+        .unwrap();
+        let p = plan(&dir, false, false, &[]).unwrap();
+        assert_eq!(p.effective("LARP_PIPELINE_WAIT_MS"), Some("50"));
+        assert_eq!(p.effective("LARP_PROMPTS"), Some("auto"));
+        assert_eq!(p.effective("LARP_CONTROLS"), None);
         let _ = fs::remove_dir_all(&dir);
     }
 

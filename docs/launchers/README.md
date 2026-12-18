@@ -22,7 +22,7 @@ Copy the `.bat` files from this folder into the root of your `nacho-cheese\` fol
 
 ## Native launcher (`larp launch`)
 
-`bin\larp.exe launch` starts the title from a package folder without Windows PowerShell in front of it. It reads the same `game-dir.txt`, `options.ini` and `user.env` as `bin\launch.ps1`, sets the same `LARP_*` environment, passes the same `run --execute` arguments and writes `logs\play.log` (with `logs\play.log.err` merged in at exit). If `user.ps1` exists the launcher hands the start to `bin\launch.ps1`, which runs the PowerShell script as before.
+`bin\larp.exe launch` starts the title from a package folder without Windows PowerShell in front of it. It reads the same `game-dir.txt`, `options.ini` and `user.env` as `bin\launch.ps1`, passes the same `run --execute` arguments and writes `logs\play.log` (with `logs\play.log.err` merged in at exit). Its built-in defaults are the Nacho Cheese RX 9060 XT profile (`LARP_FRAME_RATE=60`, stream budget 6236, `LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_D3D12_DRED=1`, `LARP_STALL_S=1`, `LARP_CONTROLS=pad`, `LARP_PROMPTS=xbox`, `LARP_DS_TRIGGERS=1`, `LARP_TRAINER=1`); `options.ini` and `user.env` override them. If `user.ps1` exists the launcher hands the start to `bin\launch.ps1`, which runs the PowerShell script as before.
 
 ```
 bin\larp.exe launch                      # Series X, package folder above bin\

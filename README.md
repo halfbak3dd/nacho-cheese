@@ -32,44 +32,6 @@ This fork includes:
 Not yet included: the adjacent texture transition-runs change is kept on its own branch pending
 its 9060 ON/OFF A/B and debug-layer validation.
 
-## Build
-
-Requirements: Windows 10/11 x64, Rust `1.98.1` (pinned by `rust-toolchain.toml`), Visual Studio
-2022 C++ Build Tools, Windows 10/11 SDK with `dxc.exe`.
-
-```powershell
-# Generic x86-64 release build:
-cargo build --release -p larp
-
-# Optional tuned build for Ryzen / x86-64-v3 hosts:
-$env:RUSTFLAGS = "-C target-cpu=x86-64-v3"
-cargo build --release -p larp
-```
-
-Optional build label shown in logs/overlay:
-
-```powershell
-$env:LARP_BUILD = "nacho-cheese-dev"
-cargo build --release -p larp
-```
-
-The build writes replacement shaders to `target\shader-replace`. Runtime layout uses the
-standard package files:
-
-```text
-nacho-cheese\
-  bin\larp.exe                (built from this repository)
-  bin\shader-replace\         (built replacement shaders)
-  bin\D3D12\                  (Agility SDK D3D12Core.dll + d3d12SDKLayers.dll)
-  bin\fsr\                    (AMD FidelityFX FSR DLLs)
-  game-dir.txt                (path to the folder containing game_scarlett_master.exe)
-  options.ini                 (frame_rate, stream_budget, fsr_fg_version; optional)
-  user.env                    (optional NAME=value overrides)
-  cache\  data\  logs\        (created at launch)
-```
-
-See [BUILDING.md](docs/BUILDING.md) for details.
-
 ## Launch
 
 ```powershell
@@ -80,17 +42,37 @@ bin\larp.exe launch --print              # print resolved command/env without st
 ```
 
 `larp launch` reads `game-dir.txt`, `options.ini` (`frame_rate`, `stream_budget`,
-`fsr_fg_version`) and `user.env`, sets the same `LARP_*` environment and `run --execute`
-arguments as the classic launcher, writes `logs\play.log` (merging `play.log.err` at exit) and
-returns the title's exit code. If `user.ps1` exists it hands off to `bin\launch.ps1`.
+`fsr_fg_version`) and `user.env`, sets the `run --execute` arguments and `LARP_*` environment,
+writes `logs\play.log` (merging `play.log.err` at exit) and returns the title's exit code. If
+`user.ps1` exists it hands off to `bin\launch.ps1`.
+
+**Default profile (RX 9060 XT / RDNA 4).** Unless overridden by `options.ini` or `user.env`,
+`larp launch` starts with our RX 9060 XT profile:
+
+| Setting | Default |
+| --- | --- |
+| Console / frame rate | Series X unless the in-game settings menu chose Series S; `LARP_FRAME_RATE=60` |
+| Stream budget | `--stream-budget 6236` |
+| FSR frame generation | `default` (newest the driver offers) |
+| Pipeline first-ask budget | `LARP_PIPELINE_WAIT_MS=8` |
+| Long-frame log | `LARP_HITCH_MS=50` |
+| Crash/stall diagnostics | `LARP_D3D12_DRED=1`, `LARP_STALL_S=1` |
+| Controls / prompts | `LARP_CONTROLS=pad`, `LARP_PROMPTS=xbox` |
+| Existing launcher defaults | `LARP_DS_TRIGGERS=1`, `LARP_TRAINER=1` |
+
+`options.ini` and `user.env` in the package folder override these per launch; an empty value in
+`user.env` removes a variable. The 6236 MB stream budget is our RX 9060 XT 16 GB setting and is
+passed as an explicit `--stream-budget`, which bypasses the layer's automatic one-third cap. On
+cards under 10 GiB, set `stream_budget = default` in `options.ini` so the layer sizes the budget
+automatically (do not set a manual small-card value; the title's own Series S budget is just under
+4000 MB and automatic sizing lowers it for the card). Other useful switches are documented in
+[environment-variables.md](docs/environment-variables.md) (for example `LARP_CARD_TIMES=1`,
+`LARP_LOG=...`).
 
 The executable and environment/configuration keys keep their internal compatibility-layer names
 (`larp.exe`, `LARP_*`, `settings.ini`) so existing game profiles and launchers continue to work;
-product branding and public docs use the **Nacho Cheese** name.
-
-Useful environment switches are documented in [environment-variables.md](docs/environment-variables.md)
-(for example `LARP_PIPELINE_WAIT_MS=8` used by the 9060 profile, `LARP_CARD_TIMES=1`,
-`LARP_D3D12_DRED=1`, `LARP_LOG=...`).
+product branding and public docs use the **Nacho Cheese** name. Source build notes are in
+[docs/BUILDING.md](docs/BUILDING.md).
 
 ## Notes for RX 9060 XT / RDNA 4
 

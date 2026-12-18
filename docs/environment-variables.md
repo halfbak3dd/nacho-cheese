@@ -28,6 +28,8 @@ Use the global `--lang <TAG>` option to choose the display language for a comman
 
 ## 2. Environment Variables (`LARP_*`)
 
+> **Nacho Cheese native launcher defaults:** `bin\larp.exe launch` sets the RX 9060 XT profile unless overridden by `options.ini`/`user.env`: `LARP_FRAME_RATE=60`, stream budget 6236, `LARP_PIPELINE_WAIT_MS=8`, `LARP_HITCH_MS=50`, `LARP_STALL_S=1`, `LARP_D3D12_DRED=1`, `LARP_CONTROLS=pad`, `LARP_PROMPTS=xbox`, `LARP_DS_TRIGGERS=1` and `LARP_TRAINER=1`. The **Default** column below lists the engine defaults when a variable is unset.
+
 The bundled `series-s.cmd` and `series-x.cmd` launchers clear inherited `LARP_*` variables. In the Windows NVIDIA [v1.3.1-rc.1](https://github.com/halfbak3dnacho/nacho-cheese/releases/tag/v1.3.1-rc.1) and rc.2 packages, create `nacho-cheese\user.env` beside `options.ini` and put one `NAME=value` setting per line (for example, `LARP_D3D12_DRED=1`). The launcher reads `user.env` after applying `options.ini`, then runs `user.ps1` from the same folder if present.
 
 The Windows NVIDIA v1.3.0 launcher ignores both files. To override a variable on that version, set it after the cleanup block in `nacho-cheese\bin\launch.ps1` and reapply the edit after updating that script. Running `larp.exe run` directly inherits the shell environment.
