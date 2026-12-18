@@ -795,7 +795,8 @@ internal sealed class LauncherForm : Form
     string _fsrFg = "default";
     string _controlsPreset = "xbox";
     string _controlsDetail = "Xbox pad";
-    string _gpuName = "GPU not detected";
+    volatile string _gpuName = "GPU not detected";
+    bool _gpuStarted = false;
     System.Windows.Forms.Timer _statusTimer;
     float _scale = 1f;
     bool _dragging = false;
@@ -807,19 +808,6 @@ internal sealed class LauncherForm : Form
         _root = root;
         _theme = NachoTheme.Find("sol");
         _gpuName = "Detecting GPU...";
-        System.Threading.ThreadPool.QueueUserWorkItem(delegate
-        {
-            string gpu = Program.DetectGpu();
-            try
-            {
-                BeginInvoke((MethodInvoker)delegate
-                {
-                    _gpuName = gpu;
-                    Invalidate();
-                });
-            }
-            catch { }
-        });
 
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.None;
@@ -1021,6 +1009,7 @@ internal sealed class LauncherForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        StartGpuDetection();
         if (!_autoPrompted)
         {
             _autoPrompted = true;
@@ -1029,6 +1018,40 @@ internal sealed class LauncherForm : Form
                 BeginInvoke((MethodInvoker)delegate { PromptForGameDir(); });
             }
         }
+    }
+
+    void StartGpuDetection()
+    {
+        if (_gpuStarted) return;
+        _gpuStarted = true;
+        // Started from OnShown so the window handle exists before the worker
+        // tries to hand the result back to the UI thread. If the handle is
+        // gone (or not ready yet), write the field directly and let the next
+        // paint read it.
+        System.Threading.ThreadPool.QueueUserWorkItem(delegate
+        {
+            string gpu = Program.DetectGpu();
+            try
+            {
+                if (!IsDisposed && IsHandleCreated)
+                {
+                    BeginInvoke((MethodInvoker)delegate
+                    {
+                        if (IsDisposed) return;
+                        _gpuName = gpu;
+                        Invalidate();
+                    });
+                }
+                else
+                {
+                    _gpuName = gpu;
+                }
+            }
+            catch
+            {
+                _gpuName = gpu;
+            }
+        });
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -1501,6 +1524,14 @@ internal static class Program
             int nv = GpuScore("NVIDIA GeForce RTX 5070 Ti Laptop GPU", "PCI\\VEN_10DE&DEV_2C59", "NVIDIA", 0, 4293918720);
             if (dgpu <= igpu) return 21;
             if (nv <= igpu) return 22;
+            // GpuScore covers the hybrid adapter choice; the UI-thread hand-off
+            // in LauncherForm.StartGpuDetection is not covered by this headless test.
+            int vega8 = GpuScore("AMD Radeon(TM) Vega 8 Graphics", "PCI\\VEN_1002&DEV_15D8", "Advanced Micro Devices, Inc.", 1920, 536870912);
+            int vega64 = GpuScore("AMD Radeon RX Vega 64", "PCI\\VEN_1002&DEV_687F", "Advanced Micro Devices, Inc.", 0, 4293918720);
+            if (vega64 <= vega8) return 23;
+            int arc770 = GpuScore("Intel(R) Arc(TM) A770 Graphics", "PCI\\VEN_8086&DEV_56A0", "Intel Corporation", 0, 4293918720);
+            int arcIgpu = GpuScore("Intel(R) Arc(TM) Graphics", "PCI\\VEN_8086&DEV_7D55", "Intel Corporation", 1920, 0);
+            if (arc770 <= arcIgpu) return 24;
             return 0;
         }
         catch { return 99; }
@@ -1794,11 +1825,15 @@ internal static class Program
             (pnp ?? "").StartsWith("PCI\\VEN_8086", StringComparison.OrdinalIgnoreCase)) score += 1;
         bool integrated = lower.Contains("uhd graphics") || lower.Contains("hd graphics") ||
             lower.Contains("iris") || lower.Contains("radeon(tm) graphics") ||
-            lower.Contains("radeon graphics") || lower.Contains("vega") ||
-            lower.Contains("780m") || lower.Contains("760m") || lower.Contains("680m");
+            lower.Contains("radeon graphics") || (lower.Contains("vega") && !lower.Contains("rx vega") &&
+            !lower.Contains("vega 56") && !lower.Contains("vega 64")) ||
+            lower.Contains("780m") || lower.Contains("760m") || lower.Contains("680m") ||
+            lower.Contains("arc(tm) graphics") || lower.Contains("arc graphics");
         bool discrete = lower.Contains("geforce") || lower.Contains("rtx") || lower.Contains("gtx") ||
-            lower.Contains("radeon rx") || lower.Contains("radeon pro") || lower.Contains("arc ") ||
-            lower.Contains("quadro");
+            lower.Contains("radeon rx") || lower.Contains("radeon pro") ||
+            lower.Contains("arc a") || lower.Contains("arc b") ||
+            lower.Contains("arc(tm) a") || lower.Contains("arc(tm) b") ||
+            lower.Contains("arc pro") || lower.Contains("arc(tm) pro") || lower.Contains("quadro");
         if (discrete) score += 4;
         if (integrated) score -= 4;
         if (adapterRam > (2L << 30)) score += 1;
