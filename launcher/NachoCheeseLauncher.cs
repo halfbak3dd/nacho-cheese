@@ -81,11 +81,18 @@ internal sealed class QuickItem
     public QuickItem(string id, string label) { Id = id; Label = label; }
 }
 
+internal sealed class OptionItem
+{
+    public string Id, Label, Value;
+    public OptionItem(string id, string label, string value) { Id = id; Label = label; Value = value; }
+}
+
 internal sealed class ViewState
 {
     public NachoTheme Theme;
     public List<ProfileRow> Rows = new List<ProfileRow>();
     public List<QuickItem> Quick = new List<QuickItem>();
+    public List<OptionItem> Options = new List<OptionItem>();
     public string PlayLabel = "PLAY";
     public string TaglineSuffix = "ready to play";
     public string StatusLeft = "READY \u00b7 saves in data\\7952987A \u00b7 cache warm";
@@ -117,6 +124,11 @@ internal static class LauncherLayout
         int row = index / 2;
         float bw = (353f - 8f) / 2f;
         return new RectangleF(513f + col * (bw + 8f), 313f + row * 44f, bw, 36f);
+    }
+
+    public static RectangleF Option(int index)
+    {
+        return new RectangleF(64f, 186f + index * 62f, 772f, 50f);
     }
 }
 
@@ -320,6 +332,7 @@ internal static class LauncherRenderer
         DrawStatus(g, s);
 
         if (s.Overlay == "about") DrawAbout(g, s);
+        else if (s.Overlay == "options") DrawOptions(g, s);
         else if (s.Overlay == "notice") DrawNotice(g, s);
 
         using (Pen edge = new Pen(t.Line, 1f))
@@ -380,7 +393,7 @@ internal static class LauncherRenderer
 
         using (Font sm = Semi(8.2f))
         {
-            string sub = "RX 9060 XT \u00b7 RDNA 4";
+            string sub = "HIGH-TIER \u00b7 RDNA 4";
             float tw = MeasureSpaced(g, sub, sm, 1.35f);
             RectangleF pill = new RectangleF(109f, 105f, tw + 20f, 19f);
             using (GraphicsPath pp = RoundRect(pill, Math.Min(9.5f, t.Radius * 0.8f)))
@@ -421,8 +434,8 @@ internal static class LauncherRenderer
         using (Font head = Mono(7.9f, true))
         using (Font sub = Mono(7.2f, false))
         {
-            DrawSpaced(g, "RX 9060 XT PROFILE", head, t.Muted, r.X + 18f, r.Y + 21f, 1.25f);
-            Text(g, "HIGH TIER \u00b7 RDNA 4", sub, Color.FromArgb(170, t.Muted), new RectangleF(r.X + 260f, r.Y + 11f, r.Width - 278f, 20f), StringAlignment.Far);
+            DrawSpaced(g, "HIGH-TIER PROFILE", head, t.Muted, r.X + 18f, r.Y + 21f, 1.25f);
+            Text(g, "NACHO CHEESE \u00b7 DEFAULT", sub, Color.FromArgb(170, t.Muted), new RectangleF(r.X + 260f, r.Y + 11f, r.Width - 278f, 20f), StringAlignment.Far);
         }
         using (Pen sep = new Pen(t.Line, 1f))
             g.DrawLine(sep, r.X + 18f, r.Y + 40f, r.Right - 18f, r.Y + 40f);
@@ -662,17 +675,63 @@ internal static class LauncherRenderer
         using (Font hf = Semi(21f))
             Text(g, "NACHO CHEESE", hf, t.Text, new RectangleF(52f, 74f, 600f, 38f), StringAlignment.Near);
         using (Font sub = Mono(7.7f, false))
-            Text(g, "SOL THEME  \u00b7  RX 9060 XT / RDNA 4 HIGH-TIER", sub, t.Muted, new RectangleF(250f, 86f, 590f, 20f), StringAlignment.Far);
+            Text(g, "SOL THEME  \u00b7  HIGH-TIER / RDNA 4", sub, t.Muted, new RectangleF(250f, 86f, 590f, 20f), StringAlignment.Far);
         using (Pen line = new Pen(t.Line, 1f))
             g.DrawLine(line, 62f, 132f, 838f, 132f);
 
         float y = 148f;
         DrawBlock(g, ref y, "THE LAUNCHER",
-            "Play Nacho Cheese starts bin\\larp.exe launch with our RX 9060 XT profile; options.ini and user.env override it. No game files are included. Not affiliated with Rockstar Games or Take-Two Interactive.", t);
+            "Play Nacho Cheese starts bin\\larp.exe launch with the default high-tier profile; options.ini and user.env override it. No game files are included. Not affiliated with Rockstar Games or Take-Two Interactive.", t);
         DrawBlock(g, ref y, "ENGINE & CREDITS",
             "Nacho Cheese is a GPL-3.0-or-later fork of community compatibility-layer work; see SOURCE.md and CREDITS.md for upstream attribution. Microsoft Agility SDK and AMD FidelityFX credits apply. Licence details are in LICENSE.", t);
         DrawBlock(g, ref y, "THEME & PRIVACY",
             "Sol uses charred night, warm cream and queso gold. The launcher reads game-dir.txt and makes no network request. Branding changes no shader, renderer, profile or gameplay setting.", t);
+
+        DrawOverlayButton(g, s, LauncherLayout.OverlayBack, "Back");
+    }
+
+    static void DrawOptions(Graphics g, ViewState s)
+    {
+        NachoTheme t = s.Theme;
+        using (SolidBrush bg = new SolidBrush(t.Background))
+            g.FillRectangle(bg, 0f, LauncherLayout.TitleH, LauncherLayout.W, LauncherLayout.H - LauncherLayout.TitleH);
+        using (SolidBrush rail = new SolidBrush(t.Accent))
+            g.FillRectangle(rail, 34f, 58f, 4f, 68f);
+
+        using (Font cap = Mono(7.8f, true))
+            DrawSpaced(g, "OPTIONS", cap, t.AccentText, 52f, 64f, 1.3f);
+        using (Font hf = Semi(21f))
+            Text(g, "NACHO CHEESE OPTIONS", hf, t.Text, new RectangleF(52f, 74f, 600f, 38f), StringAlignment.Near);
+        using (Font sub = Mono(7.7f, false))
+            Text(g, "CLICK A ROW TO CHANGE  \u00b7  SAVED IMMEDIATELY", sub, t.Muted, new RectangleF(380f, 86f, 460f, 20f), StringAlignment.Far);
+        using (Pen line = new Pen(t.Line, 1f))
+            g.DrawLine(line, 62f, 132f, 838f, 132f);
+
+        using (Font lf = Mono(8.4f, true))
+        using (Font vf = Semi(12.5f))
+        {
+            for (int i = 0; i < s.Options.Count; i++)
+            {
+                OptionItem item = s.Options[i];
+                RectangleF r = LauncherLayout.Option(i);
+                string id = "opt" + i;
+                bool hot = s.HoverId == id || s.PressedId == id;
+                using (GraphicsPath p = RoundRect(r, t.Radius))
+                using (SolidBrush fill = new SolidBrush(hot ? t.Accent : t.Card))
+                using (Pen border = new Pen(hot ? t.Accent : t.Line, 1f))
+                {
+                    g.FillPath(fill, p);
+                    g.DrawPath(border, p);
+                }
+                Color lc = hot ? t.OnAccent : t.Text;
+                Color vc = hot ? t.OnAccent : t.AccentText;
+                Color hc = hot ? t.OnAccent : t.Muted;
+                Text(g, item.Label, lf, lc, new RectangleF(r.X + 18f, r.Y, 390f, r.Height), StringAlignment.Near);
+                Text(g, item.Value, vf, vc, new RectangleF(r.X + 400f, r.Y, r.Width - 418f, r.Height), StringAlignment.Far);
+            }
+        }
+        using (Font hint = Mono(7.3f, false))
+            Text(g, "FRAME RATE: 30 / 40 / 60  \u00b7  CONTROLS: AUTO / XBOX PAD / PLAYSTATION PAD / KEYBOARD + MOUSE", hint, t.Muted, new RectangleF(64f, 452f, 772f, 18f), StringAlignment.Near);
 
         DrawOverlayButton(g, s, LauncherLayout.OverlayBack, "Back");
     }
@@ -726,6 +785,10 @@ internal sealed class LauncherForm : Form
     string _pressed = "";
     string _statusOverride = "";
     int _statusKindOverride = -1;
+    string _frameRate = "60";
+    string _streamBudget = "6236";
+    string _fsrFg = "default";
+    string _controlsPreset = "xbox";
     System.Windows.Forms.Timer _statusTimer;
     float _scale = 1f;
     bool _dragging = false;
@@ -770,6 +833,104 @@ internal sealed class LauncherForm : Form
         _gameDir = Program.ReadGameDir(_root).Trim();
         _gameReady = Program.IsGame(_gameDir);
         EvaluatePackage();
+        LoadOptions();
+    }
+
+    void LoadOptions()
+    {
+        _frameRate = Program.ReadOption(_root, "frame_rate", "60");
+        if (_frameRate != "30" && _frameRate != "40" && _frameRate != "60") _frameRate = "60";
+        _streamBudget = Program.ReadOption(_root, "stream_budget", "6236");
+        _fsrFg = Program.ReadOption(_root, "fsr_fg_version", "default");
+        string controls = Program.ReadEffectiveEnv(_root, "LARP_CONTROLS", "pad").ToLowerInvariant();
+        string prompts = Program.ReadEffectiveEnv(_root, "LARP_PROMPTS", "xbox").ToLowerInvariant();
+        if (controls == "auto" || controls.Length == 0) _controlsPreset = "auto";
+        else if (controls == "mnk") _controlsPreset = "keyboard";
+        else if (prompts == "playstation") _controlsPreset = "playstation";
+        else _controlsPreset = "xbox";
+    }
+
+    string ControlsLabel()
+    {
+        if (_controlsPreset == "auto") return "Auto (default)";
+        if (_controlsPreset == "keyboard") return "Keyboard + mouse";
+        if (_controlsPreset == "playstation") return "PlayStation pad";
+        return "Xbox pad";
+    }
+
+    string BudgetLabel()
+    {
+        return _streamBudget == "default" ? "default (auto)" : _streamBudget + " MB";
+    }
+
+    void SaveControls()
+    {
+        Dictionary<string, string> env = new Dictionary<string, string>();
+        if (_controlsPreset == "auto")
+        {
+            env["LARP_CONTROLS"] = "auto";
+            env["LARP_PROMPTS"] = "auto";
+        }
+        else if (_controlsPreset == "keyboard")
+        {
+            env["LARP_CONTROLS"] = "mnk";
+            env["LARP_PROMPTS"] = "keys";
+        }
+        else if (_controlsPreset == "playstation")
+        {
+            env["LARP_CONTROLS"] = "pad";
+            env["LARP_PROMPTS"] = "playstation";
+        }
+        else
+        {
+            env["LARP_CONTROLS"] = "pad";
+            env["LARP_PROMPTS"] = "xbox";
+        }
+        if (!Program.WriteUserEnv(_root, env))
+            ShowNotice("Could not save controls", "The launcher could not write user.env in this package folder. Move the package to a writable folder and try again.", true);
+    }
+
+    void CycleOption(string id)
+    {
+        if (id == "opt0")
+        {
+            string[] values = new string[] { "30", "40", "60" };
+            int i = Array.IndexOf(values, _frameRate);
+            _frameRate = values[(i + 1) % values.Length];
+            if (Program.WriteOption(_root, "frame_rate", _frameRate))
+                SetStatus("Saved frame_rate = " + _frameRate + " (options.ini)", 1);
+            else
+                ShowNotice("Could not save frame rate", "The launcher could not write options.ini in this package folder.", true);
+        }
+        else if (id == "opt1")
+        {
+            string[] values = new string[] { "6236", "3977", "2500", "default" };
+            int i = Array.IndexOf(values, _streamBudget);
+            _streamBudget = values[(i + 1) % values.Length];
+            if (Program.WriteOption(_root, "stream_budget", _streamBudget))
+                SetStatus("Saved stream_budget = " + _streamBudget + " (options.ini)", 1);
+            else
+                ShowNotice("Could not save stream budget", "The launcher could not write options.ini in this package folder.", true);
+        }
+        else if (id == "opt2")
+        {
+            string[] presets = new string[] { "auto", "xbox", "playstation", "keyboard" };
+            int i = Array.IndexOf(presets, _controlsPreset);
+            _controlsPreset = presets[(i + 1) % presets.Length];
+            SaveControls();
+            if (_overlay == "options") SetStatus("Saved controls: " + ControlsLabel() + " (user.env)", 1);
+        }
+        else if (id == "opt3")
+        {
+            string[] values = new string[] { "default", "3.1" };
+            int i = Array.IndexOf(values, _fsrFg);
+            _fsrFg = values[(i + 1) % values.Length];
+            if (Program.WriteOption(_root, "fsr_fg_version", _fsrFg))
+                SetStatus("Saved fsr_fg_version = " + _fsrFg + " (options.ini)", 1);
+            else
+                ShowNotice("Could not save FSR version", "The launcher could not write options.ini in this package folder.", true);
+        }
+        Invalidate();
     }
 
     void EvaluatePackage()
@@ -846,12 +1007,16 @@ internal sealed class LauncherForm : Form
     {
         ViewState s = new ViewState();
         s.Theme = _theme;
-        s.Rows.Add(new ProfileRow("GPU / TIER", "RX 9060 XT \u00b7 high tier", 0));
+        s.Rows.Add(new ProfileRow("BUILD / TIER", "High tier \u00b7 default", 0));
         s.Rows.Add(new ProfileRow("CONSOLE / RT", "Series X default \u00b7 RT on", 0));
-        s.Rows.Add(new ProfileRow("FRAME CAP / BUDGET", "60 fps \u00b7 6236 MB", 0));
-        s.Rows.Add(new ProfileRow("PIPELINE / HITCH LOG", "8 ms \u00b7 50 ms", 1));
-        s.Rows.Add(new ProfileRow("CONTROLS / PROMPTS", "Pad \u00b7 Xbox prompts", 0));
+        s.Rows.Add(new ProfileRow("FRAME RATE", _frameRate + " fps", 0));
+        s.Rows.Add(new ProfileRow("STREAM BUDGET", BudgetLabel(), 0));
+        s.Rows.Add(new ProfileRow("CONTROLS / PROMPTS", ControlsLabel(), 0));
         s.Rows.Add(new ProfileRow("DIAGNOSTICS", "opt-in \u00b7 user.env", 2));
+        s.Options.Add(new OptionItem("frame_rate", "FRAME RATE", _frameRate + " fps"));
+        s.Options.Add(new OptionItem("stream_budget", "STREAM BUDGET", BudgetLabel()));
+        s.Options.Add(new OptionItem("controls", "CONTROLS / PROMPTS", ControlsLabel()));
+        s.Options.Add(new OptionItem("fsr", "FSR FRAME GENERATION", _fsrFg == "default" ? "default" : _fsrFg));
         s.Quick.Add(new QuickItem("saves", "Saves"));
         s.Quick.Add(new QuickItem("logs", "Open logs"));
         s.Quick.Add(new QuickItem("backup", "Backup"));
@@ -943,6 +1108,13 @@ internal sealed class LauncherForm : Form
         if (LauncherLayout.Minimize.Contains(p)) return "title-min";
         if (_overlay == "about")
             return LauncherLayout.OverlayBack.Contains(p) ? "overlay-ok" : "";
+        if (_overlay == "options")
+        {
+            if (LauncherLayout.OverlayBack.Contains(p)) return "overlay-ok";
+            for (int i = 0; i < 4; i++)
+                if (LauncherLayout.Option(i).Contains(p)) return "opt" + i;
+            return "";
+        }
         if (_overlay == "notice")
             return LauncherLayout.NoticeOk.Contains(p) ? "overlay-ok" : "";
         if (LauncherLayout.Play.Contains(p)) return "play";
@@ -1059,6 +1231,7 @@ internal sealed class LauncherForm : Form
         if (id == "title-close") { Close(); return; }
         if (id == "title-min") { WindowState = FormWindowState.Minimized; _pressed = ""; _hover = ""; Invalidate(); return; }
         if (id == "overlay-ok") { CloseOverlay(); return; }
+        if (_overlay == "options" && id.StartsWith("opt")) { CycleOption(id); return; }
         if (_overlay != "none") return;
         if (id == "play") OnPlay();
         else if (id == "saves") OpenSaves();
@@ -1152,21 +1325,10 @@ internal sealed class LauncherForm : Form
 
     void OpenOptions()
     {
-        string path = Path.Combine(_root, "options.ini");
-        try
-        {
-            if (!File.Exists(path))
-            {
-                ShowNotice("options.ini not found", "options.ini is missing from this package folder.\n\nExtract the whole nacho-cheese package again.", true);
-                return;
-            }
-            Process.Start(new ProcessStartInfo("notepad.exe", "\"" + path + "\"") { UseShellExecute = false });
-            SetStatus("Opened options.ini in Notepad", 0);
-        }
-        catch (Exception ex)
-        {
-            ShowNotice("Could not open options.ini", ex.Message, true);
-        }
+        _overlay = "options";
+        _hover = "";
+        _pressed = "";
+        Invalidate();
     }
 
     void DoBackup()
@@ -1262,6 +1424,121 @@ internal static class Program
             File.WriteAllText(Path.Combine(root, "game-dir.txt"), gameDir.TrimEnd('\\') + "\r\n", new UTF8Encoding(false));
         }
         catch { }
+    }
+
+    internal static string ReadOption(string root, string key, string fallback)
+    {
+        try
+        {
+            string path = Path.Combine(root, "options.ini");
+            if (!File.Exists(path)) return fallback;
+            string result = fallback;
+            bool found = false;
+            foreach (string raw in File.ReadAllLines(path))
+            {
+                string line = raw.TrimStart('\uFEFF');
+                int comment = line.IndexOfAny(new char[] { ';', '#' });
+                if (comment >= 0) line = line.Substring(0, comment);
+                line = line.Trim();
+                if (line.Length == 0) continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = line.Substring(0, eq).Trim();
+                if (!k.Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+                result = line.Substring(eq + 1).Trim().ToLowerInvariant();
+                found = true;
+            }
+            return found ? result : fallback;
+        }
+        catch { return fallback; }
+    }
+
+    internal static bool WriteOption(string root, string key, string value)
+    {
+        try
+        {
+            string path = Path.Combine(root, "options.ini");
+            List<string> input = File.Exists(path) ? new List<string>(File.ReadAllLines(path)) : new List<string>();
+            List<string> output = new List<string>();
+            bool replaced = false;
+            foreach (string raw in input)
+            {
+                string line = raw.TrimStart('\uFEFF');
+                int comment = line.IndexOfAny(new char[] { ';', '#' });
+                if (comment >= 0) line = line.Substring(0, comment);
+                int eq = line.IndexOf('=');
+                string k = eq > 0 ? line.Substring(0, eq).Trim() : "";
+                if (k.Equals(key, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!replaced) { output.Add(key + " = " + value); replaced = true; }
+                    continue;
+                }
+                output.Add(raw);
+            }
+            if (!replaced) output.Add(key + " = " + value);
+            File.WriteAllText(path, string.Join("\r\n", output.ToArray()) + "\r\n", new UTF8Encoding(false));
+            return true;
+        }
+        catch { return false; }
+    }
+
+    internal static string ReadEffectiveEnv(string root, string key, string launchDefault)
+    {
+        string value = launchDefault;
+        try
+        {
+            string path = Path.Combine(root, "user.env");
+            if (!File.Exists(path)) return value;
+            foreach (string raw in File.ReadAllLines(path))
+            {
+                string line = raw.TrimStart('\uFEFF').Trim();
+                if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                if (!line.Substring(0, eq).Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+                string v = line.Substring(eq + 1).Trim();
+                if (v.Length >= 2 && ((v[0] == '"' && v[v.Length - 1] == '"') || (v[0] == '\'' && v[v.Length - 1] == '\'')))
+                    v = v.Substring(1, v.Length - 2);
+                value = v;
+            }
+        }
+        catch { }
+        return value;
+    }
+
+    internal static bool WriteUserEnv(string root, Dictionary<string, string> values)
+    {
+        try
+        {
+            string path = Path.Combine(root, "user.env");
+            bool exists = File.Exists(path);
+            List<string> lines = exists ? new List<string>(File.ReadAllLines(path)) : new List<string>();
+            foreach (KeyValuePair<string, string> kv in values)
+            {
+                bool replaced = false;
+                List<string> output = new List<string>();
+                foreach (string raw in lines)
+                {
+                    string line = raw.TrimStart('\uFEFF').Trim();
+                    int eq = line.IndexOf('=');
+                    bool entry = line.Length > 0 && !line.StartsWith("#") && !line.StartsWith(";") && eq > 0;
+                    string k = entry ? line.Substring(0, eq).Trim() : "";
+                    if (entry && k.Equals(kv.Key, StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!replaced) { output.Add(kv.Key + "=" + kv.Value); replaced = true; }
+                        continue;
+                    }
+                    output.Add(raw);
+                }
+                if (!replaced) output.Add(kv.Key + "=" + kv.Value);
+                lines = output;
+            }
+            if (!exists && lines.Count > 0)
+                lines.Insert(0, "# Saved by Play Nacho Cheese launcher. NAME=value overrides for larp launch.");
+            File.WriteAllText(path, lines.Count > 0 ? string.Join("\r\n", lines.ToArray()) + "\r\n" : "", new UTF8Encoding(false));
+            return true;
+        }
+        catch { return false; }
     }
 
     internal static bool TryLaunch(string root, string gameDir, out string error)
@@ -1409,12 +1686,16 @@ internal static class Program
     {
         ViewState s = new ViewState();
         s.Theme = theme;
-        s.Rows.Add(new ProfileRow("GPU / TIER", "RX 9060 XT \u00b7 high tier", 0));
+        s.Rows.Add(new ProfileRow("BUILD / TIER", "High tier \u00b7 default", 0));
         s.Rows.Add(new ProfileRow("CONSOLE / RT", "Series X default \u00b7 RT on", 0));
-        s.Rows.Add(new ProfileRow("FRAME CAP / BUDGET", "60 fps \u00b7 6236 MB", 0));
-        s.Rows.Add(new ProfileRow("PIPELINE / HITCH LOG", "8 ms \u00b7 50 ms", 1));
-        s.Rows.Add(new ProfileRow("CONTROLS / PROMPTS", "Pad \u00b7 Xbox prompts", 0));
+        s.Rows.Add(new ProfileRow("FRAME RATE", "60 fps", 0));
+        s.Rows.Add(new ProfileRow("STREAM BUDGET", "6236 MB", 0));
+        s.Rows.Add(new ProfileRow("CONTROLS / PROMPTS", "Xbox pad", 0));
         s.Rows.Add(new ProfileRow("DIAGNOSTICS", "opt-in \u00b7 user.env", 2));
+        s.Options.Add(new OptionItem("frame_rate", "FRAME RATE", "60 fps"));
+        s.Options.Add(new OptionItem("stream_budget", "STREAM BUDGET", "6236 MB"));
+        s.Options.Add(new OptionItem("controls", "CONTROLS / PROMPTS", "Xbox pad"));
+        s.Options.Add(new OptionItem("fsr", "FSR FRAME GENERATION", "default"));
         s.Quick.Add(new QuickItem("saves", "Saves"));
         s.Quick.Add(new QuickItem("logs", "Open logs"));
         s.Quick.Add(new QuickItem("backup", "Backup"));
@@ -1439,6 +1720,11 @@ internal static class Program
         {
             s.Overlay = "about";
             s.HoverId = "overlay-ok";
+        }
+        if (scenario == "options")
+        {
+            s.Overlay = "options";
+            s.HoverId = "opt1";
         }
         if (scenario == "notice")
         {
@@ -1468,6 +1754,7 @@ internal static class Program
         foreach (NachoTheme t in NachoTheme.All)
             RenderOne(Path.Combine(outDir, "launcher-" + t.Id + ".png"), t, "main", 2f);
         RenderOne(Path.Combine(outDir, "launcher-sol-about.png"), NachoTheme.Find("sol"), "about", 2f);
+        RenderOne(Path.Combine(outDir, "launcher-sol-options.png"), NachoTheme.Find("sol"), "options", 2f);
         RenderOne(Path.Combine(outDir, "launcher-sol-setup.png"), NachoTheme.Find("sol"), "setup", 2f);
         RenderOne(Path.Combine(outDir, "launcher-sol-notice.png"), NachoTheme.Find("sol"), "notice", 2f);
     }
