@@ -23,7 +23,7 @@ Package layout: place `Play Nacho Cheese.exe` in the package root next to `bin\`
 Options / Folder / About actions.
 
 The Sol palette is charred night `#1B1512`, warm cream `#FFF3DC`, queso gold `#F6B53C`,
-salsa red `#E5483F` and jalapeño green `#5FBF6A`. The engine overlay palette in
+salsa red `#E5483F` and jalapeño green `#7BDA85`. The engine overlay palette in
 `crates/larp-gpu/src/overlay.rs` uses the same theme.
 
 Branding changes no shader, renderer, profile or gameplay setting. GPL-3.0-or-later; see

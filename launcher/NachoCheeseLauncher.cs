@@ -46,16 +46,6 @@ internal sealed class NachoTheme
     {
         new NachoTheme
         {
-            Id = "medianoche", Name = "Medianoche", Light = false, Radius = 6, OutlinedPlay = true,
-            Background = Color.FromArgb(0x0D, 0x0F, 0x12), TitleBar = Color.FromArgb(0x0B, 0x0D, 0x10),
-            Panel = Color.FromArgb(0x12, 0x15, 0x1A), Card = Color.FromArgb(0x17, 0x1B, 0x21),
-            Line = Color.FromArgb(0x2A, 0x30, 0x38), Text = Color.FromArgb(0xF2, 0xEF, 0xE7),
-            Muted = Color.FromArgb(0x8C, 0x96, 0xA3), Accent = Color.FromArgb(0xB8, 0xFF, 0x3D), AccentText = Color.FromArgb(0xB8, 0xFF, 0x3D),
-            OnAccent = Color.FromArgb(0x0D, 0x0F, 0x12), Accent2 = Color.FromArgb(0xFF, 0x4D, 0x8D),
-            Fixed = Color.FromArgb(0xFF, 0x6E, 0x9C), Live = Color.FromArgb(0xB8, 0xFF, 0x3D)
-        },
-        new NachoTheme
-        {
             Id = "sol", Name = "Sol", Light = false, Radius = 12, OutlinedPlay = false,
             Background = Color.FromArgb(0x1B, 0x15, 0x12), TitleBar = Color.FromArgb(0x17, 0x11, 0x0D),
             Panel = Color.FromArgb(0x22, 0x1A, 0x15), Card = Color.FromArgb(0x2A, 0x20, 0x18),
@@ -63,26 +53,6 @@ internal sealed class NachoTheme
             Muted = Color.FromArgb(0xC7, 0xB6, 0x9A), Accent = Color.FromArgb(0xF6, 0xB5, 0x3C), AccentText = Color.FromArgb(0xF6, 0xB5, 0x3C),
             OnAccent = Color.FromArgb(0x1B, 0x15, 0x12), Accent2 = Color.FromArgb(0xE5, 0x48, 0x3F),
             Fixed = Color.FromArgb(0xFF, 0x7A, 0x6E), Live = Color.FromArgb(0x7B, 0xDA, 0x85)
-        },
-        new NachoTheme
-        {
-            Id = "comal", Name = "Comal", Light = false, Radius = 2, OutlinedPlay = false,
-            Background = Color.FromArgb(0x12, 0x10, 0x0E), TitleBar = Color.FromArgb(0x10, 0x0E, 0x0C),
-            Panel = Color.FromArgb(0x1A, 0x17, 0x14), Card = Color.FromArgb(0x20, 0x1C, 0x18),
-            Line = Color.FromArgb(0x3A, 0x34, 0x2C), Text = Color.FromArgb(0xF4, 0xE3, 0xBD),
-            Muted = Color.FromArgb(0xA7, 0x9F, 0x91), Accent = Color.FromArgb(0xF6, 0xB5, 0x3C), AccentText = Color.FromArgb(0xF6, 0xB5, 0x3C),
-            OnAccent = Color.FromArgb(0x12, 0x10, 0x0E), Accent2 = Color.FromArgb(0xD7, 0x26, 0x3D),
-            Fixed = Color.FromArgb(0xFF, 0x8B, 0x7A), Live = Color.FromArgb(0xB9, 0xE3, 0x6B)
-        },
-        new NachoTheme
-        {
-            Id = "clasico", Name = "Cl\u00e1sico", Light = true, Radius = 10, OutlinedPlay = false,
-            Background = Color.FromArgb(0xF7, 0xEA, 0xD2), TitleBar = Color.FromArgb(0xEF, 0xE0, 0xC4),
-            Panel = Color.FromArgb(0xFF, 0xF8, 0xE9), Card = Color.FromArgb(0xF1, 0xE1, 0xC4),
-            Line = Color.FromArgb(0xD9, 0xC7, 0xA7), Text = Color.FromArgb(0x2A, 0x23, 0x20),
-            Muted = Color.FromArgb(0x5F, 0x53, 0x44), Accent = Color.FromArgb(0xB7, 0x45, 0x22), AccentText = Color.FromArgb(0xB7, 0x45, 0x22),
-            OnAccent = Color.FromArgb(0xFF, 0xF8, 0xEC), Accent2 = Color.FromArgb(0x6E, 0x9C, 0x4F),
-            Fixed = Color.FromArgb(0x9C, 0x35, 0x22), Live = Color.FromArgb(0x3C, 0x6A, 0x22)
         }
     };
 
@@ -93,18 +63,9 @@ internal sealed class NachoTheme
             foreach (NachoTheme t in All)
                 if (string.Equals(t.Id, id.Trim(), StringComparison.OrdinalIgnoreCase)) return t;
         }
-        return All[1];
+        return All[0];
     }
 
-    public static NachoTheme Next(string id)
-    {
-        for (int i = 0; i < All.Length; i++)
-        {
-            if (string.Equals(All[i].Id, id, StringComparison.OrdinalIgnoreCase))
-                return All[(i + 1) % All.Length];
-        }
-        return All[1];
-    }
 }
 
 internal sealed class ProfileRow
@@ -414,8 +375,7 @@ internal static class LauncherRenderer
         NachoTheme t = s.Theme;
         DrawChip(g, new RectangleF(34f, 58f, 58f, 58f), t, true);
 
-        bool thinWordmark = t.Id == "medianoche";
-        using (Font wf = MakeFont(thinWordmark ? "Segoe UI Light" : "Segoe UI", thinWordmark ? 37f : 35f, thinWordmark ? FontStyle.Regular : FontStyle.Bold))
+        using (Font wf = MakeFont("Segoe UI", 35f, FontStyle.Bold))
             DrawSpaced(g, "NACHO CHEESE", wf, t.Text, 108f, 78f, 1.2f);
 
         using (Font sm = Semi(8.2f))
@@ -710,7 +670,7 @@ internal static class LauncherRenderer
         DrawBlock(g, ref y, "THE LAUNCHER",
             "Play Nacho Cheese starts bin\\larp.exe launch with our RX 9060 XT profile; options.ini and user.env override it. No game files are included. Not affiliated with Rockstar Games or Take-Two Interactive.", t);
         DrawBlock(g, ref y, "ENGINE & CREDITS",
-            "Nacho Cheese is a GPL-3.0-or-later fork of community compatibility-layer work; see SOURCE.md and CREDITS.md for upstream attribution. Microsoft Agility SDK, AMD FidelityFX and SDL3 credits apply. Licence details are in LICENSE.", t);
+            "Nacho Cheese is a GPL-3.0-or-later fork of community compatibility-layer work; see SOURCE.md and CREDITS.md for upstream attribution. Microsoft Agility SDK and AMD FidelityFX credits apply. Licence details are in LICENSE.", t);
         DrawBlock(g, ref y, "THEME & PRIVACY",
             "Sol uses charred night, warm cream and queso gold. The launcher reads game-dir.txt and makes no network request. Branding changes no shader, renderer, profile or gameplay setting.", t);
 
@@ -775,7 +735,7 @@ internal sealed class LauncherForm : Form
     public LauncherForm(string root)
     {
         _root = root;
-        _theme = NachoTheme.Find(Program.ReadTheme(_root));
+        _theme = NachoTheme.Find("sol");
 
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.None;
@@ -887,7 +847,7 @@ internal sealed class LauncherForm : Form
         ViewState s = new ViewState();
         s.Theme = _theme;
         s.Rows.Add(new ProfileRow("GPU / TIER", "RX 9060 XT \u00b7 high tier", 0));
-        s.Rows.Add(new ProfileRow("CONSOLE / RAY TRACING", "Series X \u00b7 RT on", 0));
+        s.Rows.Add(new ProfileRow("CONSOLE / RT", "Series X default \u00b7 RT on", 0));
         s.Rows.Add(new ProfileRow("FRAME CAP / BUDGET", "60 fps \u00b7 6236 MB", 0));
         s.Rows.Add(new ProfileRow("PIPELINE / HITCH LOG", "8 ms \u00b7 50 ms", 1));
         s.Rows.Add(new ProfileRow("CONTROLS / PROMPTS", "Pad \u00b7 Xbox prompts", 0));
@@ -1185,30 +1145,6 @@ internal sealed class LauncherForm : Form
         OpenFolder(Path.Combine(_root, "logs"), "logs folder");
     }
 
-    void OpenAdvanced()
-    {
-        string exe = Path.Combine(_root, "LumeGX Launcher.exe");
-        if (!File.Exists(exe))
-        {
-            ShowNotice("Upstream launcher not found", "The optional LumeGX Vista launcher (LumeGX Launcher.exe) is not in this folder.\n\nUse PLAY in this launcher; it applies the RDNA 1 profile directly.", true);
-            return;
-        }
-        try
-        {
-            Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = _root, UseShellExecute = true });
-            SetStatus("Opened upstream LumeGX Launcher (Advanced)", 0);
-        }
-        catch (Exception ex)
-        {
-            ShowNotice("Could not open upstream launcher", ex.Message, true);
-        }
-    }
-
-    void CycleTheme()
-    {
-        SetStatus("Theme: Sol (fixed for Nacho Cheese)", 0);
-    }
-
     void SelectFolder()
     {
         if (PromptForGameDir()) SetStatus("Game folder saved (game-dir.txt)", 1);
@@ -1279,12 +1215,6 @@ internal static class Program
 {
     internal const string GameExe = "game_scarlett_master.exe";
 
-    static readonly string[] ControlOptions =
-    {
-        "profile", "enabled", "sensitivity", "invert_y", "wheel_invert",
-        "vehicle_auto_center", "keyboard_driving", "walk_scale", "ads_sensitivity",
-        "lmb_melee", "stick_drag_range", "flight_mouse"
-    };
 
     [STAThread]
     static void Main(string[] args)
@@ -1309,26 +1239,7 @@ internal static class Program
         }
     }
 
-    // ---- themes (stored beside the launcher in nacho-theme.ini, never in launcher.ini) ----
-
-    internal static string ReadTheme(string root)
-    {
-        // Nacho Cheese uses the Sol theme in the launcher and engine.
-        return "sol";
-    }
-
-    internal static bool WriteTheme(string root, string id)
-    {
-        try
-        {
-            File.WriteAllText(Path.Combine(root, "nacho-theme.ini"), "theme = " + id + "\r\n", new UTF8Encoding(false));
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    // ---- launch helpers (read/write game-dir.txt and start bin\larp.exe launch) ----
 
     // ---- launch contract (kept identical to the original Tiny Nacho launcher) ----
 
@@ -1396,34 +1307,6 @@ internal static class Program
         }
     }
 
-    static void ApplyUserEnv(ProcessStartInfo psi, string root)
-    {
-        string path = Path.Combine(root, "user.env");
-        if (!File.Exists(path)) return;
-        try
-        {
-            foreach (string raw in File.ReadAllLines(path))
-            {
-                string line = raw.TrimStart('\uFEFF').Trim();
-                if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
-                int eq = line.IndexOf('=');
-                if (eq <= 0) continue;
-                string key = line.Substring(0, eq).Trim().ToUpperInvariant();
-                string val = line.Substring(eq + 1).Trim();
-                if (!key.StartsWith("LARP_") || key.Length <= 5) continue;
-                if (key.Equals("LARP_FRAME_GENERATION", StringComparison.OrdinalIgnoreCase)) continue;
-                bool ok = true;
-                for (int i = 5; i < key.Length; i++)
-                {
-                    char c = key[i];
-                    if (!(c == '_' || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) { ok = false; break; }
-                }
-                if (ok) psi.EnvironmentVariables[key] = val;
-            }
-        }
-        catch { }
-    }
-
     internal static bool IsGame(string dir)
     {
         if (string.IsNullOrWhiteSpace(dir)) return false;
@@ -1433,246 +1316,6 @@ internal static class Program
             return f.Exists && f.Length >= (1L << 20);
         }
         catch { return false; }
-    }
-
-    internal static Dictionary<string, string> ReadIni(string path)
-    {
-        Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            if (!File.Exists(path)) return d;
-            foreach (string raw in File.ReadAllLines(path))
-            {
-                string line = raw.TrimStart('\uFEFF');
-                int eq = line.IndexOf('=');
-                if (eq < 0) continue;
-                string k = line.Substring(0, eq).Trim();
-                if (k.Length == 0) continue;
-                d[k] = line.Substring(eq + 1).Trim();
-            }
-        }
-        catch { }
-        return d;
-    }
-
-    internal static string Get(Dictionary<string, string> d, string key, string fallback)
-    {
-        string v;
-        return d.TryGetValue(key, out v) ? v : fallback;
-    }
-
-    static void WriteLauncherIni(string path, string gameDir, string uiLanguage)
-    {
-        List<KeyValuePair<string, string>> v = new List<KeyValuePair<string, string>>();
-        Action<string, string> add = delegate(string k, string x) { v.Add(new KeyValuePair<string, string>(k, x)); };
-        add("ui_language", uiLanguage);
-        add("game_dir", gameDir);
-        add("console", "series-s");
-        add("language", "auto");
-        add("skip_intro", "off");
-        add("window_mode", "borderless");
-        add("resolution", "default");
-        add("screen_size", "on");
-        add("frame_rate", "30");
-        add("hdr", "off");
-        add("exposure", "0");
-        add("upscaler", "fsr balanced");
-        add("fsr_version", "3.1");
-        add("dlss_model", "e");
-        add("sharpening", "0.6");
-        add("frame_generation", "off");
-        add("texture_detail", "1 level down");
-        add("stream_budget", "2500");
-        add("input", "auto");
-        add("keyboard", "classic");
-        add("darner_mouse", "off");
-        add("mouse_sens", "1.0");
-        add("invert_y", "off");
-        add("prompts", "auto");
-        add("ds_triggers", "off");
-        add("first_person", "off");
-        add("perf_panel", "off");
-        add("audio_lock", "auto");
-        add("metrics", "off");
-        add("pipelines_all", "on");
-        add("pipeline_wait", "off");
-        add("mesh_batch", "32");
-        add("cpu_reuse", "on");
-        add("mesh_defer", "on");
-        add("interior_light", "on");
-        add("cpu_workers", "5");
-        add("world_lod", "0.5");
-        add("extra", "");
-        add("close_on_play", "on");
-        add("last_tab", "game");
-        add("nv_heap", "ask");
-        add("nv_heap_crash", "0");
-        add("update_check", "on");
-        add("saves_import", "ask");
-        add("crash_seen", "0");
-        SetIniValues(path, v, null);
-    }
-
-    static void UpdateLauncherIni(string path, string gameDir)
-    {
-        Dictionary<string, string> cur = ReadIni(path);
-        List<KeyValuePair<string, string>> v = new List<KeyValuePair<string, string>>();
-        v.Add(new KeyValuePair<string, string>("ui_language", Get(cur, "ui_language", "")));
-        v.Add(new KeyValuePair<string, string>("game_dir", gameDir));
-        v.Add(new KeyValuePair<string, string>("frame_generation", "off"));
-        SetIniValues(path, v, new string[] { "frame_generator" });
-    }
-
-    static void EnsureGameSettings(string dataDir)
-    {
-        Directory.CreateDirectory(dataDir);
-        string settingsPath = Path.Combine(dataDir, "settings.ini");
-        if (!File.Exists(settingsPath))
-        {
-            List<KeyValuePair<string, string>> file = new List<KeyValuePair<string, string>>();
-            Action<string, string> a = delegate(string k, string x) { file.Add(new KeyValuePair<string, string>(k, x)); };
-            a("language", "default");
-            a("resolution", "default");
-            a("frame_rate", "30");
-            a("upscaler", "fsr");
-            a("upscaler_mode", "balanced");
-            a("upscaler_sharpening", "0.6");
-            a("frame_generation", "off");
-            a("exposure", "default");
-            a("lod_scale", "0.5");
-            a("texture_detail", "1 level down");
-            a("first_person", "off");
-            a("darner_mouse", "off");
-            a("borderless", "on");
-            SetIniValues(settingsPath, file, new string[] { "frame_generator" });
-        }
-        else
-        {
-            // Keep the player's F10 choices; only frame generation stays forced off.
-            List<KeyValuePair<string, string>> only = new List<KeyValuePair<string, string>>();
-            only.Add(new KeyValuePair<string, string>("frame_generation", "off"));
-            SetIniValues(settingsPath, only, new string[] { "frame_generator" });
-        }
-
-        string menuPath = Path.Combine(dataDir, "menu_style.ini");
-        if (!File.Exists(menuPath))
-        {
-            List<KeyValuePair<string, string>> menu = new List<KeyValuePair<string, string>>();
-            menu.Add(new KeyValuePair<string, string>("prompts", "auto"));
-            menu.Add(new KeyValuePair<string, string>("controls", "auto"));
-            menu.Add(new KeyValuePair<string, string>("ds_triggers", "0"));
-            menu.Add(new KeyValuePair<string, string>("perf_overlay", "0"));
-            SetIniValues(menuPath, menu, null);
-        }
-    }
-
-    static void ApplyKeyboard(string root)
-    {
-        string path = Path.Combine(root, "controls.ini");
-        List<string> lines = new List<string>();
-        if (File.Exists(path))
-        {
-            try { lines.AddRange(File.ReadAllLines(path)); } catch { }
-        }
-        string profile = null;
-        foreach (string raw in lines)
-        {
-            string line = raw.TrimStart('\uFEFF', ' ', '\t');
-            int eq = line.IndexOf('=');
-            if (eq < 0) continue;
-            if (line.Substring(0, eq).Trim().Equals("profile", StringComparison.OrdinalIgnoreCase))
-                profile = line.Substring(eq + 1).Trim();
-        }
-        if (profile == "classic") return;
-
-        bool hasKeys = false;
-        List<string> keep = new List<string>();
-        foreach (string raw in lines)
-        {
-            string line = raw.Trim();
-            bool isKey = false;
-            if (line.Length > 0 && !line.StartsWith(";") && !line.StartsWith("#") && !line.StartsWith("["))
-            {
-                int eq = line.IndexOf('=');
-                if (eq > 0)
-                {
-                    string key = line.Substring(0, eq).Trim().ToLowerInvariant();
-                    isKey = Array.IndexOf(ControlOptions, key) < 0;
-                }
-            }
-            if (isKey) hasKeys = true; else keep.Add(raw);
-        }
-        if (hasKeys && File.Exists(path))
-        {
-            try { File.WriteAllText(Path.Combine(root, "controls.before-classic.ini"), string.Join("\r\n", lines.ToArray()) + "\r\n", new UTF8Encoding(false)); } catch { }
-            string text = keep.Count > 0 ? string.Join("\r\n", keep.ToArray()) + "\r\n" : "";
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-        }
-        List<KeyValuePair<string, string>> v = new List<KeyValuePair<string, string>>();
-        v.Add(new KeyValuePair<string, string>("profile", "classic"));
-        SetIniValues(path, v, null);
-    }
-
-    static bool IsKeyLine(string raw, string key)
-    {
-        string t = raw.TrimStart('\uFEFF', ' ', '\t');
-        if (t.Length < key.Length) return false;
-        if (string.Compare(t, 0, key, 0, key.Length, StringComparison.OrdinalIgnoreCase) != 0) return false;
-        return t.Substring(key.Length).TrimStart(' ', '\t').StartsWith("=");
-    }
-
-    static void SetIniValues(string path, List<KeyValuePair<string, string>> values, string[] removeKeys)
-    {
-        List<string> lines = new List<string>();
-        if (File.Exists(path))
-        {
-            try { lines.AddRange(File.ReadAllLines(path)); } catch { }
-        }
-        foreach (KeyValuePair<string, string> kv in values)
-        {
-            string line = kv.Key + " = " + kv.Value;
-            int at = -1;
-            for (int i = lines.Count - 1; i >= 0; i--)
-            {
-                if (IsKeyLine(lines[i], kv.Key))
-                {
-                    at = i;
-                    break;
-                }
-            }
-            if (at >= 0)
-            {
-                lines[at] = line;
-                List<string> cleaned = new List<string>();
-                for (int i = 0; i < lines.Count; i++)
-                {
-                    if (i != at && IsKeyLine(lines[i], kv.Key)) continue;
-                    cleaned.Add(lines[i]);
-                }
-                lines = cleaned;
-            }
-            else
-            {
-                lines.Add(line);
-            }
-        }
-        if (removeKeys != null)
-        {
-            for (int i = lines.Count - 1; i >= 0; i--)
-            {
-                bool drop = false;
-                foreach (string k in removeKeys)
-                {
-                    if (IsKeyLine(lines[i], k)) { drop = true; break; }
-                }
-                if (drop) lines.RemoveAt(i);
-            }
-        }
-        string text = string.Join("\r\n", lines.ToArray());
-        if (lines.Count > 0) text += "\r\n";
-        string dir = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        File.WriteAllText(path, text, new UTF8Encoding(false));
     }
 
     static string TitleId(string gameDir)
@@ -1767,7 +1410,7 @@ internal static class Program
         ViewState s = new ViewState();
         s.Theme = theme;
         s.Rows.Add(new ProfileRow("GPU / TIER", "RX 9060 XT \u00b7 high tier", 0));
-        s.Rows.Add(new ProfileRow("CONSOLE / RAY TRACING", "Series X \u00b7 RT on", 0));
+        s.Rows.Add(new ProfileRow("CONSOLE / RT", "Series X default \u00b7 RT on", 0));
         s.Rows.Add(new ProfileRow("FRAME CAP / BUDGET", "60 fps \u00b7 6236 MB", 0));
         s.Rows.Add(new ProfileRow("PIPELINE / HITCH LOG", "8 ms \u00b7 50 ms", 1));
         s.Rows.Add(new ProfileRow("CONTROLS / PROMPTS", "Pad \u00b7 Xbox prompts", 0));
