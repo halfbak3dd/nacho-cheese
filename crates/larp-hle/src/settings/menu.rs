@@ -97,10 +97,11 @@ const ABOUT_ROWS: usize = 2;
 /// Rows of when its change takes effect.
 const EFFECT_ROWS: usize = 2;
 
-const PAGE_COUNT: usize = 3;
+const PAGE_COUNT: usize = 4;
 const TAB_PICTURE: usize = 0;
 const TAB_CONTROLS: usize = 1;
-const TAB_UNTESTED: usize = 2;
+const TAB_TESTED: usize = 2;
+const TAB_UNTESTED: usize = 3;
 
 /// Look sensitivity multiplier presets offered in `F10 -> Controls`.
 const SENS_STEPS: &[f32] = &[
@@ -261,10 +262,11 @@ pub(super) fn switch_style(s: &mut State) {
     set_value(s, "style", Some(if to { "classic" } else { "new" }));
 }
 
-/// The options of a settings page (`TAB_PICTURE` or `TAB_UNTESTED`), by index.
+/// The options of a settings page (`TAB_PICTURE`, `TAB_TESTED` or `TAB_UNTESTED`), by index.
 fn on_page(s: &State, page: usize) -> Vec<usize> {
     let target = match page {
         TAB_PICTURE => Page::Picture,
+        TAB_TESTED => Page::Tested,
         TAB_UNTESTED => Page::Untested,
         _ => return Vec::new(),
     };
@@ -1032,9 +1034,10 @@ pub(super) fn setting_about(def: &larp_game::settings::Setting) -> &str {
 
 /// The tabs' names, as message keys. The Controls tab shares its name with
 /// the new look's (`look.tab.controls`), which every locale translates.
-const PAGE_NAMES: [&str; 3] = [
+const PAGE_NAMES: [&str; 4] = [
     "menu.page.picture",
     "look.tab.controls",
+    "menu.page.tested",
     "menu.page.untested",
 ];
 
@@ -1288,6 +1291,7 @@ fn show_classic(s: &State) {
     rows.push(title_row(page));
     let about_page = match page {
         TAB_PICTURE => larp_core::i18n::text("menu.page_about.picture"),
+        TAB_TESTED => larp_core::i18n::text("menu.page_about.tested"),
         _ => larp_core::i18n::text("menu.page_about.untested"),
     };
     rows.push(row(
