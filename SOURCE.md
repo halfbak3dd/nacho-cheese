@@ -1,0 +1,48 @@
+# Source, provenance and license
+
+Nacho Cheese is a GPL-3.0-or-later fork of the community compatibility layer used for the
+high-tier RX 9060 XT build. This file records the required upstream provenance and the local
+changes; product documentation uses the Nacho Cheese name.
+
+## Upstream projects and attribution
+
+- Base compatibility layer: LarpCity / `larp` (GPL-3.0-or-later), AMD 1.3.1 line and
+  `Larpcity_Vodka-merge` test line at base commit `6a25ea8c` (merge of LarpCity AMD
+  `release/amd-v1.3.1` and the VODKA performance port).
+  Upstream references:
+  - https://github.com/larpcity/larp
+  - https://github.com/gamingwithhomie/larp
+- VODKA performance fork (GPL-3.0-or-later): performance-port source used by the base branch.
+- VIctory by Marvisak and original `larp` by CNF and all contributors; see [CREDITS.md](CREDITS.md)
+  and the GPL `LICENSE` for the full upstream notice and contributor history.
+- No game files, game code, or copyrighted game assets are included in this repository.
+
+## Changes in this Nacho Cheese source fork
+
+On top of base `6a25ea8c`:
+
+- Integration branch `integration/9060-offline-20261217` (`1e9f93dc`) merges:
+  - `perf/native-launcher` (`6a034414`, `e0f63275`): native `larp launch` command, builds
+    `apps/larp/src/launch.rs`; keeps the classic PowerShell handoff for `user.ps1`.
+  - `fix/view-slack` (`b632e04e`): 4 KiB typed buffer view slack in
+    `crates/larp-gpu/src/descriptor/host.rs` (SRV/UAV when window is none; clipped by existing
+    copy bounds).
+  - `fix/dstorage-zlib-9060` (`cfd9218c`): exact-fill zlib stream handling in
+    `crates/larp-hle/src/modules/dstorage.rs` (cherry-picked from `1d6e6327`).
+- Public build-banner/docs changes: log/window/overlay/export labels and README/docs now say
+  Nacho Cheese; internal compatibility names (`larp.exe`, `LARP_*`, crate identifiers) remain for
+  compatibility.
+- Not included here yet: `perf/transition-runs` (`788f1494`, adjacent texture transition runs),
+  kept separate pending its RX 9060 XT ON/OFF A/B and debug-layer validation.
+
+## Source availability
+
+Full corresponding source for this GPL-3.0-or-later build is the tree in this repository
+(including `Cargo.toml` / `Cargo.lock`, `apps/`, `crates/`, `shaders/`, `locales/`, `tools/` and
+build scripts). The source archive for the low-tier engine (LumeGX-RDNA1) is separate and is not
+part of this high-tier build.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE). Copyright and attribution notices of upstream
+contributors are retained in the source and in [CREDITS.md](CREDITS.md).
